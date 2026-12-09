@@ -203,6 +203,9 @@ h1, h2, h3, h4, h5, h6 {
     .entry-thumb-link {
         display: block;
         order: 1;
+        position: relative; // ホバー演出（_thumb-eye.scss）の面と目の基準
+        border-radius: $radius-thumb;
+        transition: transform .35s ease;
     }
     .entry-thumb {
         width: 100%;
@@ -214,9 +217,9 @@ h1, h2, h3, h4, h5, h6 {
         background-position: center;
         background-repeat: no-repeat;
         box-shadow: 0 0 0 1px rgba(60, 50, 30, 0.07);
-        transition: transform .35s ease;
     }
-    .archive-entry:hover .entry-thumb {
+    // 画像と面（ホバー演出）をいっしょに浮かせるため、リンク側を動かす
+    .archive-entry:hover .entry-thumb-link {
         transform: translateY(-3px);
     }
     .date {

@@ -1,0 +1,215 @@
+/* サムネイルのホバー演出（eye アニメーション）。_core.scss の .page-archive 内 .entry-thumb-link に効く。
+   Kalium の eye.gif（73コマ・1コマ70ms）を、コマ単位の実測に合わせて CSS + SVG で再現したもの。
+   GIF と同じく1コマずつ切り替える（steps）。まばたきの線は太さ一定の水平線になるよう、
+   目の開き具合ごとに輪郭を描き分けている（--o0 が閉じた線、--o7 が全開）。
+   ::before = 面 + 放射線、::after = 目（輪郭 / 白目の輪 / 黒目の輪）。
+   _core.scss 側で .entry-thumb-link に position: relative と角丸を指定している。 */
+.page-archive .entry-thumb-link {
+  --thumb-overlay: #{rgba($text-deep, .2)};   /* 面の色（文字色グレーの 80% 透明） */
+  --eye-size: 40px;                          /* Kalium と同じ 40px */
+  --iris:  radial-gradient(circle closest-side, transparent 81%, #fff 83%, #fff 98%, transparent 100%);
+  --pupil: radial-gradient(circle closest-side, transparent 53%, #fff 56%, #fff 98%, transparent 100%);
+  --ticks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M50 4v8M21 10l4 6M79 10l-4 6M50 96v-8M21 90l4-6M79 90l-4-6'/%3E%3C/svg%3E");
+  --dots:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round'%3E%3Cpath d='M50 4h0M20 13h0M80 13h0M50 96h0M20 87h0M80 87h0'/%3E%3C/svg%3E");
+  --o0: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='round'%3E%3Cpath d='M5 50Q50 50 95 50Q50 50 5 50Z'/%3E%3C/svg%3E");
+  --o1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='round'%3E%3Cpath d='M5 50Q50 43.25 95 50Q50 56.75 5 50Z'/%3E%3C/svg%3E");
+  --o2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='round'%3E%3Cpath d='M5 50Q50 36.5 95 50Q50 63.5 5 50Z'/%3E%3C/svg%3E");
+  --o3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='round'%3E%3Cpath d='M5 50Q50 29.75 95 50Q50 70.25 5 50Z'/%3E%3C/svg%3E");
+  --o4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='round'%3E%3Cpath d='M5 50Q50 23 95 50Q50 77 5 50Z'/%3E%3C/svg%3E");
+  --o5: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='round'%3E%3Cpath d='M5 50Q50 16.25 95 50Q50 83.75 5 50Z'/%3E%3C/svg%3E");
+  --o6: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='round'%3E%3Cpath d='M5 50Q50 9.5 95 50Q50 90.5 5 50Z'/%3E%3C/svg%3E");
+  --o7: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='round'%3E%3Cpath d='M5 50Q50 5 95 50Q50 95 5 50Z'/%3E%3C/svg%3E");
+}
+.page-archive .entry-thumb-link::before,
+.page-archive .entry-thumb-link::after {
+  content: ""; position: absolute; pointer-events: none;
+  opacity: 0; transition: opacity .3s cubic-bezier(.445, .05, .55, .95);
+}
+
+/* 面: サムネイル全体に重ねる（角丸もサムネイルに合わせる）。放射線は ticks(線) と dots(点) の2層 */
+.page-archive .entry-thumb-link::before {
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--thumb-overlay);
+  background-image: var(--ticks), var(--dots);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 0 0, 0 0;
+}
+
+/* 目: 白目の輪 / 黒目の輪 / 輪郭 の3層（アニメーション側で切り替える） */
+.page-archive .entry-thumb-link::after {
+  left: 50%; top: 50%;
+  width: var(--eye-size); aspect-ratio: 1;
+  margin: calc(var(--eye-size) / -2) 0 0 calc(var(--eye-size) / -2);
+  background-repeat: no-repeat;
+  background-image: var(--iris), var(--pupil), var(--o0);
+  background-size: 0 0, 0 0, 100% 100%;
+  background-position: 50% 50%, 50% 50%, 50% 50%;
+  transform: scaleX(0);
+}
+
+@media (hover: hover) {
+  .page-archive .entry-thumb-link:hover::before { opacity: 1; animation: thumb-eye-rays 5.11s steps(1, end) infinite; }
+  .page-archive .entry-thumb-link:hover::after  { opacity: 1; animation: thumb-eye-look 5.11s steps(1, end) infinite; }
+}
+
+/* 放射線（background-size = 大きさ。ticks, dots の順） */
+@keyframes thumb-eye-rays {
+  0% { background-size: 0 0, 0 0; }
+  1.37% { background-size: 0 0, 0 0; }
+  2.74% { background-size: 0 0, 0 0; }
+  4.11% { background-size: 0 0, 0 0; }
+  5.479% { background-size: 0 0, 0 0; }
+  6.849% { background-size: 0 0, 0 0; }
+  8.219% { background-size: 0 0, 0 0; }
+  9.589% { background-size: 0 0, 0 0; }
+  10.959% { background-size: 0 0, 0 0; }
+  12.329% { background-size: 0 0, 0 0; }
+  13.699% { background-size: 0 0, 0 0; }
+  15.068% { background-size: 0 0, 0 0; }
+  16.438% { background-size: calc(var(--eye-size) * 0.62) calc(var(--eye-size) * 0.62), 0 0; }
+  17.808% { background-size: calc(var(--eye-size) * 0.68) calc(var(--eye-size) * 0.68), 0 0; }
+  19.178% { background-size: calc(var(--eye-size) * 0.75) calc(var(--eye-size) * 0.75), 0 0; }
+  20.548% { background-size: calc(var(--eye-size) * 0.81) calc(var(--eye-size) * 0.81), 0 0; }
+  21.918% { background-size: calc(var(--eye-size) * 0.87) calc(var(--eye-size) * 0.87), 0 0; }
+  23.288% { background-size: calc(var(--eye-size) * 0.94) calc(var(--eye-size) * 0.94), 0 0; }
+  24.658% { background-size: calc(var(--eye-size) * 1) calc(var(--eye-size) * 1), 0 0; }
+  26.027% { background-size: calc(var(--eye-size) * 1.03) calc(var(--eye-size) * 1.03), 0 0; }
+  27.397% { background-size: calc(var(--eye-size) * 1.07) calc(var(--eye-size) * 1.07), 0 0; }
+  28.767% { background-size: calc(var(--eye-size) * 1.1) calc(var(--eye-size) * 1.1), 0 0; }
+  30.137% { background-size: 0 0, calc(var(--eye-size) * 1) calc(var(--eye-size) * 1); }
+  31.507% { background-size: 0 0, calc(var(--eye-size) * 1) calc(var(--eye-size) * 1); }
+  32.877% { background-size: 0 0, calc(var(--eye-size) * 1) calc(var(--eye-size) * 1); }
+  34.247% { background-size: 0 0, calc(var(--eye-size) * 1) calc(var(--eye-size) * 1); }
+  35.616% { background-size: 0 0, calc(var(--eye-size) * 1) calc(var(--eye-size) * 1); }
+  36.986% { background-size: 0 0, 0 0; }
+  38.356% { background-size: 0 0, 0 0; }
+  39.726% { background-size: 0 0, 0 0; }
+  41.096% { background-size: 0 0, 0 0; }
+  42.466% { background-size: 0 0, 0 0; }
+  43.836% { background-size: 0 0, 0 0; }
+  45.205% { background-size: 0 0, 0 0; }
+  46.575% { background-size: 0 0, 0 0; }
+  47.945% { background-size: 0 0, 0 0; }
+  49.315% { background-size: 0 0, 0 0; }
+  50.685% { background-size: 0 0, 0 0; }
+  52.055% { background-size: 0 0, 0 0; }
+  53.425% { background-size: 0 0, 0 0; }
+  54.795% { background-size: 0 0, 0 0; }
+  56.164% { background-size: 0 0, 0 0; }
+  57.534% { background-size: 0 0, 0 0; }
+  58.904% { background-size: 0 0, 0 0; }
+  60.274% { background-size: 0 0, 0 0; }
+  61.644% { background-size: 0 0, 0 0; }
+  63.014% { background-size: 0 0, 0 0; }
+  64.384% { background-size: 0 0, calc(var(--eye-size) * 1) calc(var(--eye-size) * 1); }
+  65.753% { background-size: 0 0, calc(var(--eye-size) * 1) calc(var(--eye-size) * 1); }
+  67.123% { background-size: 0 0, calc(var(--eye-size) * 1) calc(var(--eye-size) * 1); }
+  68.493% { background-size: calc(var(--eye-size) * 1.04) calc(var(--eye-size) * 1.04), 0 0; }
+  69.863% { background-size: calc(var(--eye-size) * 1.03) calc(var(--eye-size) * 1.03), 0 0; }
+  71.233% { background-size: calc(var(--eye-size) * 1.02) calc(var(--eye-size) * 1.02), 0 0; }
+  72.603% { background-size: calc(var(--eye-size) * 1.01) calc(var(--eye-size) * 1.01), 0 0; }
+  73.973% { background-size: calc(var(--eye-size) * 1) calc(var(--eye-size) * 1), 0 0; }
+  75.342% { background-size: calc(var(--eye-size) * 0.89) calc(var(--eye-size) * 0.89), 0 0; }
+  76.712% { background-size: calc(var(--eye-size) * 0.78) calc(var(--eye-size) * 0.78), 0 0; }
+  78.082% { background-size: calc(var(--eye-size) * 0.74) calc(var(--eye-size) * 0.74), 0 0; }
+  79.452% { background-size: calc(var(--eye-size) * 0.71) calc(var(--eye-size) * 0.71), 0 0; }
+  80.822% { background-size: calc(var(--eye-size) * 0.68) calc(var(--eye-size) * 0.68), 0 0; }
+  82.192% { background-size: calc(var(--eye-size) * 0.64) calc(var(--eye-size) * 0.64), 0 0; }
+  83.562% { background-size: 0 0, calc(var(--eye-size) * 0.62) calc(var(--eye-size) * 0.62); }
+  84.932% { background-size: 0 0, calc(var(--eye-size) * 0.62) calc(var(--eye-size) * 0.62); }
+  86.301% { background-size: 0 0, calc(var(--eye-size) * 0.61) calc(var(--eye-size) * 0.61); }
+  87.671% { background-size: 0 0, calc(var(--eye-size) * 0.61) calc(var(--eye-size) * 0.61); }
+  89.041% { background-size: 0 0, calc(var(--eye-size) * 0.61) calc(var(--eye-size) * 0.61); }
+  90.411% { background-size: 0 0, calc(var(--eye-size) * 0.61) calc(var(--eye-size) * 0.61); }
+  91.781% { background-size: 0 0, calc(var(--eye-size) * 0.61) calc(var(--eye-size) * 0.61); }
+  93.151% { background-size: 0 0, calc(var(--eye-size) * 0.6) calc(var(--eye-size) * 0.6); }
+  94.521% { background-size: 0 0, calc(var(--eye-size) * 0.6) calc(var(--eye-size) * 0.6); }
+  95.89% { background-size: 0 0, calc(var(--eye-size) * 0.6) calc(var(--eye-size) * 0.6); }
+  97.26% { background-size: 0 0, 0 0; }
+  98.63% { background-size: 0 0, 0 0; }
+}
+
+/* 目（1コマ = 70ms）。transform = 線の伸び縮み、background-* = 開き具合と黒目の位置
+   線が伸びる → 開く → 右 → まばたき → 左 → まばたき → 右 → 正面 → 閉じる */
+@keyframes thumb-eye-look {
+  0% { transform: scaleX(0); background-image: var(--iris), var(--pupil), var(--o0); background-size: 0 0, 0 0, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  1.37% { transform: scaleX(0.05); background-image: var(--iris), var(--pupil), var(--o0); background-size: 0 0, 0 0, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  2.74% { transform: scaleX(0.23); background-image: var(--iris), var(--pupil), var(--o0); background-size: 0 0, 0 0, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  4.11% { transform: scaleX(0.42); background-image: var(--iris), var(--pupil), var(--o0); background-size: 0 0, 0 0, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  5.479% { transform: scaleX(0.6); background-image: var(--iris), var(--pupil), var(--o0); background-size: 0 0, 0 0, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  6.849% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o0); background-size: 0 0, 0 0, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  8.219% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o0); background-size: 0 0, 0 0, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  9.589% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o0); background-size: 0 0, 0 0, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  10.959% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o0); background-size: 0 0, 0 0, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  12.329% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o2); background-size: 45% 13.5%, 20% 6%, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  13.699% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o4); background-size: 45% 27%, 20% 12%, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  15.068% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o5); background-size: 45% 33.75%, 20% 15%, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  16.438% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  17.808% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  19.178% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  20.548% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  21.918% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  23.288% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  24.658% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  26.027% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  27.397% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  28.767% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 61% 50%, 63% 50%, 50% 50%; }
+  30.137% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 61% 50%, 63% 50%, 50% 50%; }
+  31.507% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 61% 50%, 63% 50%, 50% 50%; }
+  32.877% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 61% 50%, 63% 50%, 50% 50%; }
+  34.247% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 61% 50%, 63% 50%, 50% 50%; }
+  35.616% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 61% 50%, 63% 50%, 50% 50%; }
+  36.986% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 61% 50%, 63% 50%, 50% 50%; }
+  38.356% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 61% 50%, 63% 50%, 50% 50%; }
+  39.726% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o5); background-size: 45% 33.75%, 20% 15%, 100% 100%; background-position: 61% 50%, 63% 50%, 50% 50%; }
+  41.096% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o2); background-size: 45% 13.5%, 20% 6%, 100% 100%; background-position: 61% 50%, 63% 50%, 50% 50%; }
+  42.466% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o0); background-size: 0 0, 0 0, 100% 100%; background-position: 61% 50%, 63% 50%, 50% 50%; }
+  43.836% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o2); background-size: 45% 13.5%, 20% 6%, 100% 100%; background-position: 35.5% 50%, 33% 50%, 50% 50%; }
+  45.205% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o5); background-size: 45% 33.75%, 20% 15%, 100% 100%; background-position: 35.5% 50%, 33% 50%, 50% 50%; }
+  46.575% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 35.5% 50%, 33% 50%, 50% 50%; }
+  47.945% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 37.25% 50%, 37% 53%, 50% 50%; }
+  49.315% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 39% 50%, 41% 56%, 50% 50%; }
+  50.685% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 37.25% 50%, 37% 53%, 50% 50%; }
+  52.055% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 35.5% 50%, 33% 50%, 50% 50%; }
+  53.425% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 35.5% 50%, 33% 50%, 50% 50%; }
+  54.795% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o5); background-size: 45% 33.75%, 20% 15%, 100% 100%; background-position: 35.5% 50%, 33% 50%, 50% 50%; }
+  56.164% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o2); background-size: 45% 13.5%, 20% 6%, 100% 100%; background-position: 35.5% 50%, 33% 50%, 50% 50%; }
+  57.534% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o0); background-size: 0 0, 0 0, 100% 100%; background-position: 35.5% 50%, 33% 50%, 50% 50%; }
+  58.904% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o2); background-size: 45% 13.5%, 20% 6%, 100% 100%; background-position: 61% 50%, 63% 50%, 50% 50%; }
+  60.274% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o5); background-size: 45% 33.75%, 20% 15%, 100% 100%; background-position: 61% 50%, 63% 50%, 50% 50%; }
+  61.644% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 61% 50%, 63% 50%, 50% 50%; }
+  63.014% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 61% 50%, 63% 50%, 50% 50%; }
+  64.384% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 61% 50%, 63% 50%, 50% 50%; }
+  65.753% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 61% 50%, 63% 50%, 50% 50%; }
+  67.123% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 61% 50%, 63% 50%, 50% 50%; }
+  68.493% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 61% 50%, 63% 50%, 50% 50%; }
+  69.863% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 61% 50%, 63% 50%, 50% 50%; }
+  71.233% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 61% 50%, 63% 50%, 50% 50%; }
+  72.603% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  73.973% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  75.342% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  76.712% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  78.082% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  79.452% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  80.822% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  82.192% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o7); background-size: 45% 45%, 20% 20%, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  83.562% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o6); background-size: 45% 40.5%, 20% 18%, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  84.932% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o5); background-size: 45% 33.75%, 20% 15%, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  86.301% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o3); background-size: 45% 20.25%, 20% 9%, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  87.671% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o0); background-size: 0 0, 0 0, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  89.041% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o0); background-size: 0 0, 0 0, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  90.411% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o0); background-size: 0 0, 0 0, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  91.781% { transform: scaleX(1); background-image: var(--iris), var(--pupil), var(--o0); background-size: 0 0, 0 0, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  93.151% { transform: scaleX(0.65); background-image: var(--iris), var(--pupil), var(--o0); background-size: 0 0, 0 0, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  94.521% { transform: scaleX(0.2); background-image: var(--iris), var(--pupil), var(--o0); background-size: 0 0, 0 0, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  95.89% { transform: scaleX(0.1); background-image: var(--iris), var(--pupil), var(--o0); background-size: 0 0, 0 0, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  97.26% { transform: scaleX(0.05); background-image: var(--iris), var(--pupil), var(--o0); background-size: 0 0, 0 0, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+  98.63% { transform: scaleX(0); background-image: var(--iris), var(--pupil), var(--o0); background-size: 0 0, 0 0, 100% 100%; background-position: 50% 50%, 50% 50%, 50% 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-archive .entry-thumb-link:hover::before { animation: none; }
+  .page-archive .entry-thumb-link:hover::after  { animation: none; transform: none; background-size: 45% 45%, 20% 20%, 100% 100%; background-image: var(--iris), var(--pupil), var(--o7); }
+}
