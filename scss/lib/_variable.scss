@@ -1,43 +1,41 @@
 // Variables
-@use 'sass:color';
 
 // Font
-$font-family-base: 'Roboto Slab', serif;
-$font-family-monospace: 'Courier', monospace;
+$font-family-base: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+$font-family-heading: 'DM Mono', 'Noto Sans JP', ui-monospace, SFMono-Regular, Menlo, monospace;
+$font-family-monospace: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
 // Background color
-$background: #F0EFE7;
-$bg-light: #E9E8E0; // Code block background updated to user request
-$bg-quote: #F0EFE7; // New variable for blockquote
-$bg-content: #ffffff; // New variable for content area
-$bg-sidebar: #F7F7F3; // New variable for sidebar
+$background: #ffffff;
+$bg-content: #ffffff;
+$bg-light: #f7f6f2; // コードブロック・表の見出し
 
-// text color
-$text: #4E443C;
-$text-light: #777; 
-$text-description: #9a9994; // User requested color
-$text-header: #F14E32;
-$text-code: #4E443C;
-$text-header-symbol-color: color.adjust($text-header, $lightness: 10%);
+// text color（グレーの濃淡で階層を作る）
+$text: #555555;
+$text-deep: #444444;
+$text-strong: #444444;
+$text-light: #999999;
 
-// link
-$link: #0388A6;
-$hover: darken($link, 10%);
+// link（ビビッドグリーン）
+$link: #1fb800;
+$hover: #178f00;
 
 // border
-$border: #EFEEE6;
+$border: #e8e6df;
 
 // button
-$btn: #F14E32;
-$btn-hover: darken($btn, 5%);
+$btn: $link;
+$btn-hover: $hover;
 
-// highlight (蛍光ペン)
-$highlight: #FFE566;
+// highlight（蛍光ペン：薄いピンク）
+$highlight: #ffdbe9;
 
-// sparkle (スクロールプログレスのキラキラ)
-$sparkle-core: #FFC93C; // きらめきの芯
-$sparkle-glow: #FFF3C4; // ハイライト
-$sparkle-duration: 2.4s; // 光の帯が一周する時間
+// サムネイルの角丸
+$radius-thumb: 28px;
+
+// 背景に紙の質感（細かい粒子とごく薄い染み）を重ねるか。
+// 今は真っ白にするため false。true にすると有効になる。
+$enable-paper-texture: false;
 
 // Media Queries
 $mq-xs: "(max-width: 480px)";

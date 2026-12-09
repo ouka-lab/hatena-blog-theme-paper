@@ -1,6 +1,11 @@
-# Hatena Blog Theme Git
+# Hatena Blog Theme Paper
 
-Hatena Blog Theme Gitは[Gitの公式ページ](https://git-scm.com/about)を参考にしたデザインテーマです。
+Hatena Blog Theme Paperは、白を基調にペーパーレポートのような落ち着いた読み心地を目指したデザインテーマです。
+
+- 白地に、グレーの濃淡で階層をつけた文字、ビビッドグリーンのリンク、薄いピンクの蛍光ペン
+- 見出しは等幅フォント（DM Mono）
+- 一覧ページは角丸サムネイルの3列グリッド（日付のみ表示）
+- アイキャッチ画像は `html/eyecatch.html` を使い、4色のぼんやりしたにじみを記事ごとに変えて表示（JavaScript不要）
 
 # Getting Start
 

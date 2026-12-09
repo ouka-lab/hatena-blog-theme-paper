@@ -4,7 +4,7 @@
         <meta charset="utf-8" />
         <link
             rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@300;400;700&display=swap"
+            href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500&display=swap"
         />
         <style>
             * {
@@ -13,15 +13,54 @@
                 box-sizing: border-box;
             }
 
+            /* ---- にじみの設定 ----
+               JS を使わず、body[data-t] に入るタイトル文字列を属性セレクターで判定し、
+               下の変数（位置 x/y・色・大きさ・濃さ）を記事ごとに切り替える。
+               何も一致しない場合は、ここに書いた初期値（4色メッシュ風）になる。 */
+            :root {
+                --pk0: 240, 120, 170; /* ピンク */
+                --pk1: 255, 170, 120; /* ピーチ */
+                --sk0: 110, 175, 240; /* 水色 */
+                --sk1: 170, 140, 235; /* ラベンダー */
+            }
             body {
-                font-family: "Roboto Slab", serif;
-                background: #f14e32;
+                --c1: var(--pk0);
+                --c2: 255, 222, 90; /* 黄 */
+                --c3: 80, 205, 30; /* ライム */
+                --c4: var(--sk0);
+                --x1: 90; --y1: 10;
+                --x2: 60; --y2: 45;
+                --x3: 85; --y3: 95;
+                --x4: 48; --y4: 100;
+                --sz: 1; --al: 1; --dx: 0; --dy: 0;
+            }
+
+            body {
+                font-family: "DM Mono", "Noto Sans JP", monospace;
+                background-color: #ffffff;
+                background-image:
+                    radial-gradient(
+                        ellipse calc(50% * var(--sz)) calc(45% * var(--sz))
+                            at calc(clamp(0, var(--x1) + var(--dx), 100) * 1%) calc(clamp(0, var(--y1) + var(--dy), 100) * 1%),
+                        rgba(var(--c1), calc(0.24 * var(--al))), transparent),
+                    radial-gradient(
+                        ellipse calc(45% * var(--sz)) calc(38% * var(--sz))
+                            at calc(clamp(0, var(--x2) + var(--dx), 100) * 1%) calc(clamp(0, var(--y2) + var(--dy), 100) * 1%),
+                        rgba(var(--c2), calc(0.22 * var(--al))), transparent),
+                    radial-gradient(
+                        ellipse calc(55% * var(--sz)) calc(45% * var(--sz))
+                            at calc(clamp(0, var(--x3) + var(--dx), 100) * 1%) calc(clamp(0, var(--y3) + var(--dy), 100) * 1%),
+                        rgba(var(--c3), calc(0.26 * var(--al))), transparent),
+                    radial-gradient(
+                        ellipse calc(40% * var(--sz)) calc(35% * var(--sz))
+                            at calc(clamp(0, var(--x4) + var(--dx), 100) * 1%) calc(clamp(0, var(--y4) + var(--dy), 100) * 1%),
+                        rgba(var(--c4), calc(0.18 * var(--al))), transparent);
                 width: 100%;
                 min-height: 100vh;
                 display: flex;
                 flex-direction: column;
                 padding: 48px;
-                color: #ffffff;
+                color: #000000;
             }
 
             /* タイトル wrapper（flex スペース確保） */
@@ -36,11 +75,13 @@
 
             /* タイトル本体（3行で省略） */
             .entry-title {
-                font-size: 64px;
-                font-weight: 700;
-                line-height: 1.3;
-                color: #ffffff;
+                font-size: 60px;
+                font-weight: 500;
+                line-height: 1.4;
+                letter-spacing: -0.02em;
+                color: #000000;
                 word-break: break-word;
+                max-width: 82%;
                 display: -webkit-box;
                 -webkit-line-clamp: 3;
                 -webkit-box-orient: vertical;
@@ -65,8 +106,8 @@
             }
 
             .avatar {
-                width: 96px;
-                height: 96px;
+                width: 88px;
+                height: 88px;
                 border-radius: 50%;
                 object-fit: cover;
                 flex-shrink: 0;
@@ -75,25 +116,25 @@
             .profile-body {
                 display: flex;
                 flex-direction: column;
-                margin-left: 32px;
+                margin-left: 28px;
             }
 
             .blog-title {
-                font-size: 32px;
-                font-weight: 700;
-                color: #e9e8e0;
+                font-size: 30px;
+                font-weight: 500;
+                color: #222222;
             }
 
             .blog-author {
                 font-size: 18px;
-                color: #e9e8e0;
+                color: #888888;
             }
 
-            /* カテゴリタグ（右下・白文字＋蛍光ペンアンダーライン） */
+            /* カテゴリタグ（右下・薄いピンクの蛍光ペン） */
             .category {
-                font-size: 28px;
-                font-weight: 700;
-                color: #ffffff;
+                font-size: 26px;
+                font-weight: 500;
+                color: #222222;
                 white-space: nowrap;
                 align-self: flex-end;
                 position: relative;
@@ -112,22 +153,20 @@
                 left: 0;
                 width: 100%;
                 height: 0.4em;
-                background: #ffe566;
-                opacity: 0.6;
+                background: #ffd1e3;
+                opacity: 0.8;
+                z-index: -1;
             }
         </style>
     </head>
-    <body>
+    <body data-t="{Title}">
         <div class="entry-title-wrapper">
             <div class="entry-title">{Title}</div>
         </div>
 
         <div class="footer">
             <div class="profile">
-                <img
-                    src="data:image/jpeg;base64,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"
-                    class="avatar"
-                />
+                <img src="data:image/jpeg;base64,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" class="avatar" />
                 <div class="profile-body">
                     <div class="blog-title">{BlogTitle}</div>
                     <div class="blog-author">by Kanon</div>
@@ -136,5 +175,502 @@
 
             <div class="category">{FirstCategory}</div>
         </div>
+        <!-- 記事ごとのにじみ（タイトルの文字で判定。長いので末尾に置く。切れても本体は崩れない） -->
+        <style>
+[data-t*="ア"]{--x1:86;--y1:28;--x2:49;--y2:30;--x3:23;--y3:66;--x4:95;--y4:85}
+[data-t*="l" i]{--x1:71;--y1:13;--x2:63;--y2:61;--x3:95;--y3:88;--x4:35;--y4:77}
+[data-t*="ヒ"]{--x1:52;--y1:8;--x2:56;--y2:53;--x3:38;--y3:89;--x4:46;--y4:93}
+[data-t*="わ"]{--x1:44;--y1:33;--x2:44;--y2:60;--x3:31;--y3:94;--x4:79;--y4:93}
+[data-t*="法"]{--x1:61;--y1:21;--x2:71;--y2:61;--x3:63;--y3:94;--x4:34;--y4:76}
+[data-t*="イ"]{--x1:61;--y1:26;--x2:44;--y2:67;--x3:56;--y3:93;--x4:69;--y4:86;--c4:var(--sk1)}
+[data-t*="生"]{--x1:29;--y1:2;--x2:44;--y2:56;--x3:58;--y3:96;--x4:9;--y4:92}
+[data-t*="ま"]{--x1:68;--y1:3;--x2:67;--y2:55;--x3:88;--y3:96;--x4:36;--y4:84;--c4:var(--sk1)}
+[data-t*="前"]{--x1:41;--y1:6;--x2:73;--y2:58;--x3:73;--y3:68;--x4:10;--y4:80;--c4:var(--sk1)}
+[data-t*="ん"]{--x1:85;--y1:31;--x2:37;--y2:48;--x3:39;--y3:78;--x4:82;--y4:88;--c4:var(--sk1)}
+[data-t*="3"]{--x1:17;--y1:30;--x2:39;--y2:37;--x3:80;--y3:86;--x4:67;--y4:79}
+[data-t*="力"]{--x1:44;--y1:22;--x2:31;--y2:36;--x3:44;--y3:71;--x4:57;--y4:85;--c4:var(--sk1)}
+[data-t*="サ"]{--x1:42;--y1:13;--x2:57;--y2:26;--x3:34;--y3:64;--x4:99;--y4:76}
+[data-t*="ご"]{--x1:53;--y1:24;--x2:69;--y2:48;--x3:15;--y3:95;--x4:74;--y4:84;--c1:var(--pk1);--c4:var(--sk1)}
+[data-t*="方"]{--x1:25;--y1:28;--x2:34;--y2:36;--x3:60;--y3:71;--x4:70;--y4:78}
+[data-t*="9"]{--x1:56;--y1:17;--x2:38;--y2:45;--x3:23;--y3:89;--x4:35;--y4:87}
+[data-t*="な"]{--x1:20;--y1:34;--x2:47;--y2:34;--x3:55;--y3:74;--x4:63;--y4:92}
+[data-t*="検"]{--x1:23;--y1:6;--x2:51;--y2:32;--x3:57;--y3:93;--x4:62;--y4:88}
+[data-t*="ロ"]{--x1:14;--y1:24;--x2:42;--y2:55;--x3:90;--y3:87;--x4:19;--y4:77;--c1:var(--pk1)}
+[data-t*="エ"]{--x1:62;--y1:33;--x2:38;--y2:65;--x3:40;--y3:82;--x4:73;--y4:78;--c4:var(--sk1)}
+[data-t*="本"]{--x1:0;--y1:10;--x2:30;--y2:63;--x3:40;--y3:72;--x4:41;--y4:92}
+[data-t*="や"]{--x1:59;--y1:6;--x2:64;--y2:36;--x3:51;--y3:95;--x4:48;--y4:84;--c4:var(--sk1)}
+[data-t*="る"]{--x1:76;--y1:33;--x2:74;--y2:45;--x3:52;--y3:78;--x4:96;--y4:87}
+[data-t*="ぐ"]{--x1:61;--y1:4;--x2:65;--y2:65;--x3:53;--y3:81;--x4:85;--y4:89}
+[data-t*="デ"]{--x1:61;--y1:34;--x2:37;--y2:31;--x3:20;--y3:85;--x4:80;--y4:76}
+[data-t*="ゴ"]{--x1:89;--y1:24;--x2:61;--y2:67;--x3:52;--y3:94;--x4:32;--y4:92;--c4:var(--sk1)}
+[data-t*="ば"]{--x1:54;--y1:2;--x2:30;--y2:28;--x3:72;--y3:70;--x4:85;--y4:83}
+[data-t*="7"]{--x1:46;--y1:20;--x2:67;--y2:41;--x3:96;--y3:91;--x4:11;--y4:73}
+[data-t*="て"]{--x1:1;--y1:30;--x2:70;--y2:58;--x3:63;--y3:86;--x4:59;--y4:86;--c4:var(--sk1)}
+[data-t*="w" i]{--x1:79;--y1:3;--x2:31;--y2:62;--x3:42;--y3:66;--x4:84;--y4:89;--c1:var(--pk1)}
+[data-t*="タ"]{--x1:29;--y1:33;--x2:38;--y2:43;--x3:27;--y3:100;--x4:27;--y4:83;--c1:var(--pk1)}
+[data-t*="分"]{--x1:14;--y1:22;--x2:31;--y2:33;--x3:11;--y3:95;--x4:56;--y4:90}
+[data-t*="像"]{--x1:18;--y1:29;--x2:45;--y2:44;--x3:95;--y3:65;--x4:26;--y4:93;--c1:var(--pk1)}
+[data-t*="ケ"]{--x1:50;--y1:14;--x2:45;--y2:50;--x3:68;--y3:81;--x4:58;--y4:77}
+[data-t*="管"]{--x1:87;--y1:20;--x2:32;--y2:32;--x3:21;--y3:79;--x4:4;--y4:82;--c1:var(--pk1);--c4:var(--sk1)}
+[data-t*="せ"]{--x1:58;--y1:10;--x2:51;--y2:55;--x3:15;--y3:67;--x4:92;--y4:86}
+[data-t*="ラ"]{--x1:39;--y1:25;--x2:33;--y2:62;--x3:50;--y3:98;--x4:71;--y4:89;--c1:var(--pk1);--c4:var(--sk1)}
+[data-t*="ニ"]{--x1:31;--y1:20;--x2:48;--y2:41;--x3:80;--y3:93;--x4:97;--y4:78}
+[data-t*="基"]{--x1:79;--y1:13;--x2:70;--y2:50;--x3:21;--y3:62;--x4:12;--y4:87}
+[data-t*="更"]{--x1:80;--y1:12;--x2:59;--y2:28;--x3:52;--y3:88;--x4:78;--y4:78;--c1:var(--pk1)}
+[data-t*="カ"]{--x1:48;--y1:15;--x2:54;--y2:65;--x3:36;--y3:73;--x4:19;--y4:86}
+[data-t*="も"]{--x1:18;--y1:30;--x2:51;--y2:63;--x3:54;--y3:83;--x4:20;--y4:96}
+[data-t*="ぶ"]{--x1:42;--y1:18;--x2:28;--y2:64;--x3:91;--y3:81;--x4:75;--y4:98;--c1:var(--pk1);--c4:var(--sk1)}
+[data-t*="び"]{--x1:70;--y1:15;--x2:50;--y2:46;--x3:23;--y3:98;--x4:86;--y4:86;--c1:var(--pk1)}
+[data-t*="み"]{--x1:45;--y1:8;--x2:28;--y2:63;--x3:24;--y3:89;--x4:73;--y4:94}
+[data-t*="e" i]{--x1:53;--y1:19;--x2:46;--y2:64;--x3:18;--y3:96;--x4:71;--y4:85}
+[data-t*="4"]{--x1:32;--y1:19;--x2:32;--y2:46;--x3:74;--y3:71;--x4:75;--y4:87;--c4:var(--sk1)}
+[data-t*="ユ"]{--x1:34;--y1:5;--x2:63;--y2:56;--x3:53;--y3:97;--x4:12;--y4:79;--c1:var(--pk1)}
+[data-t*="解"]{--x1:26;--y1:11;--x2:56;--y2:62;--x3:70;--y3:95;--x4:33;--y4:91}
+[data-t*="ホ"]{--x1:51;--y1:37;--x2:68;--y2:37;--x3:93;--y3:86;--x4:32;--y4:91}
+[data-t*="こ"]{--x1:88;--y1:11;--x2:55;--y2:58;--x3:8;--y3:90;--x4:61;--y4:88;--c4:var(--sk1)}
+[data-t*="人"]{--x1:90;--y1:11;--x2:25;--y2:37;--x3:69;--y3:73;--x4:34;--y4:99;--c1:var(--pk1)}
+[data-t*="技"]{--x1:22;--y1:19;--x2:74;--y2:28;--x3:43;--y3:79;--x4:89;--y4:91;--c4:var(--sk1)}
+[data-t*="ー"]{--x1:48;--y1:14;--x2:42;--y2:44;--x3:84;--y3:92;--x4:50;--y4:99;--c4:var(--sk1)}
+[data-t*="ち"]{--x1:60;--y1:21;--x2:53;--y2:43;--x3:37;--y3:83;--x4:64;--y4:73;--c1:var(--pk1)}
+[data-t*="小"]{--x1:78;--y1:5;--x2:33;--y2:48;--x3:45;--y3:68;--x4:67;--y4:83;--c4:var(--sk1)}
+[data-t*="s" i]{--x1:70;--y1:15;--x2:53;--y2:57;--x3:27;--y3:69;--x4:38;--y4:85;--c4:var(--sk1)}
+[data-t*="h" i]{--x1:82;--y1:7;--x2:50;--y2:33;--x3:27;--y3:96;--x4:89;--y4:81;--c1:var(--pk1)}
+[data-t*="ボ"]{--x1:5;--y1:24;--x2:28;--y2:66;--x3:55;--y3:87;--x4:100;--y4:77;--c4:var(--sk1)}
+[data-t*="境"]{--x1:72;--y1:18;--x2:75;--y2:28;--x3:21;--y3:63;--x4:35;--y4:82;--c1:var(--pk1)}
+[data-t*="定"]{--x1:28;--y1:31;--x2:34;--y2:55;--x3:62;--y3:91;--x4:68;--y4:96;--c1:var(--pk1)}
+[data-t*="p" i]{--x1:39;--y1:11;--x2:65;--y2:39;--x3:44;--y3:72;--x4:95;--y4:92}
+[data-t*="a" i]{--x1:79;--y1:8;--x2:74;--y2:46;--x3:5;--y3:65;--x4:87;--y4:89}
+[data-t*="ふ"]{--x1:4;--y1:37;--x2:39;--y2:42;--x3:40;--y3:81;--x4:75;--y4:75;--c1:var(--pk1)}
+[data-t*="y" i]{--x1:38;--y1:14;--x2:66;--y2:67;--x3:93;--y3:86;--x4:54;--y4:93}
+[data-t*="術"]{--x1:30;--y1:19;--x2:56;--y2:52;--x3:3;--y3:75;--x4:44;--y4:84}
+[data-t*="ろ"]{--x1:12;--y1:13;--x2:42;--y2:65;--x3:36;--y3:77;--x4:84;--y4:90;--c1:var(--pk1);--c4:var(--sk1)}
+[data-t*="ゲ"]{--x1:21;--y1:15;--x2:51;--y2:35;--x3:29;--y3:90;--x4:0;--y4:91}
+[data-t*="を"]{--x1:49;--y1:5;--x2:43;--y2:64;--x3:1;--y3:66;--x4:81;--y4:83}
+[data-t*="リ"]{--x1:80;--y1:22;--x2:73;--y2:32;--x3:19;--y3:69;--x4:98;--y4:76}
+[data-t*="ク"]{--x1:85;--y1:24;--x2:47;--y2:53;--x3:73;--y3:74;--x4:42;--y4:83}
+[data-t*="考"]{--x1:29;--y1:37;--x2:71;--y2:47;--x3:45;--y3:95;--x4:21;--y4:94}
+[data-t*="た"]{--x1:33;--y1:26;--x2:63;--y2:44;--x3:64;--y3:73;--x4:64;--y4:89;--c4:var(--sk1)}
+[data-t*="間"]{--x1:22;--y1:8;--x2:43;--y2:41;--x3:61;--y3:96;--x4:47;--y4:87}
+[data-t*="装"]{--x1:86;--y1:29;--x2:65;--y2:48;--x3:63;--y3:92;--x4:61;--y4:90;--c1:var(--pk1)}
+[data-t*="会"]{--x1:90;--y1:26;--x2:53;--y2:38;--x3:77;--y3:92;--x4:22;--y4:76;--c1:var(--pk1)}
+[data-t*="実"]{--x1:27;--y1:8;--x2:62;--y2:30;--x3:79;--y3:80;--x4:31;--y4:100}
+[data-t*="バ"]{--x1:53;--y1:16;--x2:74;--y2:50;--x3:37;--y3:84;--x4:58;--y4:84;--c1:var(--pk1)}
+[data-t*="記"]{--x1:87;--y1:35;--x2:72;--y2:51;--x3:47;--y3:97;--x4:50;--y4:99}
+[data-t*="環"]{--x1:54;--y1:30;--x2:68;--y2:46;--x3:95;--y3:74;--x4:55;--y4:84;--c4:var(--sk1)}
+[data-t*="フ"]{--x1:39;--y1:17;--x2:28;--y2:35;--x3:3;--y3:64;--x4:97;--y4:84}
+[data-t*="入"]{--x1:59;--y1:5;--x2:57;--y2:31;--x3:34;--y3:68;--x4:28;--y4:73}
+[data-t*="開"]{--x1:62;--y1:9;--x2:68;--y2:30;--x3:38;--y3:81;--x4:4;--y4:76}
+[data-t*="ベ"]{--x1:58;--y1:7;--x2:48;--y2:60;--x3:41;--y3:74;--x4:96;--y4:78;--c1:var(--pk1);--c4:var(--sk1)}
+[data-t*="r" i]{--x1:63;--y1:16;--x2:39;--y2:66;--x3:50;--y3:77;--x4:5;--y4:88;--c4:var(--sk1)}
+[data-t*="u" i]{--x1:29;--y1:28;--x2:53;--y2:46;--x3:25;--y3:97;--x4:26;--y4:81;--c1:var(--pk1);--c4:var(--sk1)}
+[data-t*="成"]{--x1:15;--y1:11;--x2:26;--y2:29;--x3:20;--y3:67;--x4:25;--y4:88;--c1:var(--pk1)}
+[data-t*="後"]{--x1:83;--y1:30;--x2:53;--y2:46;--x3:65;--y3:94;--x4:13;--y4:100}
+[data-t*="今"]{--x1:13;--y1:37;--x2:42;--y2:62;--x3:68;--y3:82;--x4:22;--y4:97}
+[data-t*="ヨ"]{--x1:15;--y1:7;--x2:29;--y2:52;--x3:65;--y3:88;--x4:48;--y4:86}
+[data-t*="き"]{--x1:72;--y1:10;--x2:55;--y2:58;--x3:63;--y3:95;--x4:17;--y4:76;--c4:var(--sk1)}
+[data-t*="月"]{--x1:68;--y1:7;--x2:60;--y2:35;--x3:48;--y3:93;--x4:73;--y4:100;--c4:var(--sk1)}
+[data-t*="つ"]{--x1:61;--y1:4;--x2:67;--y2:36;--x3:94;--y3:77;--x4:14;--y4:97}
+[data-t*="オ"]{--x1:46;--y1:21;--x2:68;--y2:57;--x3:56;--y3:97;--x4:98;--y4:92}
+[data-t*="レ"]{--x1:23;--y1:8;--x2:30;--y2:47;--x3:24;--y3:66;--x4:89;--y4:82;--c1:var(--pk1)}
+[data-t*="d" i]{--x1:72;--y1:4;--x2:27;--y2:49;--x3:58;--y3:63;--x4:63;--y4:94;--c1:var(--pk1);--c4:var(--sk1)}
+[data-t*="ブ"]{--x1:31;--y1:12;--x2:28;--y2:35;--x3:37;--y3:67;--x4:21;--y4:84;--c4:var(--sk1)}
+[data-t*="ヌ"]{--x1:60;--y1:26;--x2:54;--y2:38;--x3:10;--y3:73;--x4:82;--y4:86}
+[data-t*="社"]{--x1:27;--y1:17;--x2:34;--y2:57;--x3:100;--y3:69;--x4:68;--y4:94}
+[data-t*="出"]{--x1:65;--y1:20;--x2:40;--y2:29;--x3:93;--y3:81;--x4:58;--y4:100}
+[data-t*="げ"]{--x1:89;--y1:22;--x2:55;--y2:48;--x3:33;--y3:85;--x4:35;--y4:87;--c4:var(--sk1)}
+[data-t*="と"]{--x1:72;--y1:27;--x2:37;--y2:54;--x3:2;--y3:85;--x4:85;--y4:83;--c4:var(--sk1)}
+[data-t*="何"]{--x1:75;--y1:24;--x2:60;--y2:41;--x3:53;--y3:86;--x4:62;--y4:83;--c4:var(--sk1)}
+[data-t*="m" i]{--x1:33;--y1:21;--x2:67;--y2:53;--x3:74;--y3:87;--x4:69;--y4:85;--c1:var(--pk1)}
+[data-t*="だ"]{--x1:47;--y1:0;--x2:38;--y2:26;--x3:38;--y3:76;--x4:37;--y4:76;--c4:var(--sk1)}
+[data-t*="が"]{--x1:12;--y1:18;--x2:32;--y2:54;--x3:78;--y3:67;--x4:12;--y4:93}
+[data-t*="ト"]{--x1:41;--y1:17;--x2:48;--y2:48;--x3:90;--y3:75;--x4:19;--y4:72}
+[data-t*="6"]{--x1:17;--y1:25;--x2:44;--y2:45;--x3:73;--y3:63;--x4:45;--y4:85}
+[data-t*="情"]{--x1:65;--y1:5;--x2:28;--y2:31;--x3:20;--y3:70;--x4:67;--y4:95;--c1:var(--pk1);--c4:var(--sk1)}
+[data-t*="大"]{--x1:77;--y1:18;--x2:34;--y2:32;--x3:33;--y3:80;--x4:19;--y4:98}
+[data-t*="上"]{--x1:62;--y1:35;--x2:74;--y2:37;--x3:93;--y3:97;--x4:49;--y4:86}
+[data-t*="仕"]{--x1:41;--y1:5;--x2:42;--y2:38;--x3:39;--y3:96;--x4:77;--y4:79;--c1:var(--pk1)}
+[data-t*="思"]{--x1:92;--y1:6;--x2:52;--y2:35;--x3:86;--y3:65;--x4:72;--y4:87;--c1:var(--pk1)}
+[data-t*="内"]{--x1:17;--y1:20;--x2:32;--y2:40;--x3:30;--y3:80;--x4:54;--y4:72;--c4:var(--sk1)}
+[data-t*="v" i]{--x1:63;--y1:5;--x2:59;--y2:25;--x3:1;--y3:83;--x4:61;--y4:98;--c1:var(--pk1)}
+[data-t*="新"]{--x1:2;--y1:31;--x2:57;--y2:34;--x3:68;--y3:90;--x4:32;--y4:73;--c1:var(--pk1)}
+[data-t*="気"]{--x1:35;--y1:4;--x2:29;--y2:26;--x3:62;--y3:97;--x4:91;--y4:95;--c1:var(--pk1)}
+[data-t*="設"]{--x1:65;--y1:1;--x2:51;--y2:52;--x3:78;--y3:87;--x4:71;--y4:97}
+[data-t*="自"]{--x1:0;--y1:9;--x2:64;--y2:29;--x3:70;--y3:63;--x4:80;--y4:80;--c4:var(--sk1)}
+[data-t*="ほ"]{--x1:85;--y1:6;--x2:58;--y2:26;--x3:24;--y3:82;--x4:54;--y4:93}
+[data-t*="0"]{--x1:33;--y1:32;--x2:35;--y2:27;--x3:43;--y3:89;--x4:45;--y4:93}
+[data-t*="ナ"]{--x1:61;--y1:17;--x2:55;--y2:43;--x3:77;--y3:66;--x4:15;--y4:94;--c4:var(--sk1)}
+[data-t*="z" i]{--x1:39;--y1:14;--x2:41;--y2:66;--x3:73;--y3:96;--x4:23;--y4:88}
+[data-t*="n" i]{--x1:56;--y1:6;--x2:58;--y2:27;--x3:84;--y3:68;--x4:24;--y4:87}
+[data-t*="報"]{--x1:18;--y1:1;--x2:56;--y2:31;--x3:87;--y3:70;--x4:43;--y4:72;--c4:var(--sk1)}
+[data-t*="説"]{--x1:9;--y1:2;--x2:68;--y2:28;--x3:8;--y3:87;--x4:88;--y4:97;--c4:var(--sk1)}
+[data-t*="じ"]{--x1:61;--y1:25;--x2:63;--y2:54;--x3:94;--y3:86;--x4:65;--y4:91;--c4:var(--sk1)}
+[data-t*="事"]{--x1:90;--y1:38;--x2:57;--y2:28;--x3:83;--y3:98;--x4:37;--y4:72}
+[data-t*="的"]{--x1:95;--y1:24;--x2:73;--y2:25;--x3:22;--y3:79;--x4:61;--y4:73}
+[data-t*="ヤ"]{--x1:35;--y1:35;--x2:44;--y2:33;--x3:88;--y3:88;--x4:65;--y4:88}
+[data-t*="悪"]{--x1:81;--y1:11;--x2:69;--y2:62;--x3:72;--y3:94;--x4:19;--y4:72;--c4:var(--sk1)}
+[data-t*="れ"]{--x1:4;--y1:1;--x2:58;--y2:53;--x3:14;--y3:97;--x4:47;--y4:94}
+[data-t*="c" i]{--x1:12;--y1:13;--x2:56;--y2:52;--x3:90;--y3:90;--x4:46;--y4:85;--c4:var(--sk1)}
+[data-t*="テ"]{--x1:19;--y1:19;--x2:38;--y2:51;--x3:65;--y3:86;--x4:11;--y4:76}
+[data-t*="セ"]{--x1:42;--y1:18;--x2:66;--y2:47;--x3:39;--y3:75;--x4:39;--y4:77;--c4:var(--sk1)}
+[data-t*="ぎ"]{--x1:27;--y1:6;--x2:39;--y2:25;--x3:3;--y3:91;--x4:35;--y4:90;--c4:var(--sk1)}
+[data-t*="証"]{--x1:46;--y1:11;--x2:34;--y2:46;--x3:78;--y3:99;--x4:15;--y4:76;--c1:var(--pk1);--c4:var(--sk1)}
+[data-t*="ネ"]{--x1:79;--y1:29;--x2:32;--y2:38;--x3:37;--y3:72;--x4:67;--y4:98;--c4:var(--sk1)}
+[data-t*="i" i]{--x1:53;--y1:18;--x2:49;--y2:52;--x3:79;--y3:80;--x4:42;--y4:87}
+[data-t*="べ"]{--x1:65;--y1:23;--x2:39;--y2:61;--x3:55;--y3:70;--x4:41;--y4:93}
+[data-t*="グ"]{--x1:9;--y1:7;--x2:39;--y2:53;--x3:55;--y3:68;--x4:63;--y4:91;--c4:var(--sk1)}
+[data-t*="く"]{--x1:58;--y1:16;--x2:59;--y2:40;--x3:20;--y3:100;--x4:57;--y4:91;--c1:var(--pk1)}
+[data-t*="ダ"]{--x1:56;--y1:31;--x2:67;--y2:45;--x3:13;--y3:99;--x4:44;--y4:83;--c1:var(--pk1)}
+[data-t*="ギ"]{--x1:29;--y1:6;--x2:54;--y2:38;--x3:40;--y3:76;--x4:25;--y4:78}
+[data-t*="か"]{--x1:47;--y1:2;--x2:32;--y2:54;--x3:27;--y3:68;--x4:64;--y4:84}
+[data-t*="動"]{--x1:27;--y1:32;--x2:42;--y2:54;--x3:41;--y3:98;--x4:40;--y4:96}
+[data-t*="の"]{--x1:82;--y1:7;--x2:26;--y2:29;--x3:48;--y3:97;--x4:54;--y4:79}
+[data-t*="ソ"]{--x1:20;--y1:22;--x2:56;--y2:62;--x3:14;--y3:85;--x4:83;--y4:96}
+[data-t*="使"]{--x1:85;--y1:6;--x2:26;--y2:59;--x3:8;--y3:86;--x4:69;--y4:79}
+[data-t*="8"]{--x1:22;--y1:24;--x2:28;--y2:36;--x3:2;--y3:99;--x4:53;--y4:89;--c4:var(--sk1)}
+[data-t*="ズ"]{--x1:57;--y1:19;--x2:57;--y2:45;--x3:36;--y3:97;--x4:66;--y4:77}
+[data-t*="に"]{--x1:70;--y1:2;--x2:72;--y2:41;--x3:22;--y3:79;--x4:34;--y4:87}
+[data-t*="b" i]{--x1:25;--y1:36;--x2:39;--y2:28;--x3:51;--y3:79;--x4:8;--y4:84}
+[data-t*="t" i]{--x1:66;--y1:8;--x2:70;--y2:51;--x3:45;--y3:83;--x4:96;--y4:99;--c1:var(--pk1)}
+[data-t*="へ"]{--x1:19;--y1:28;--x2:65;--y2:50;--x3:77;--y3:78;--x4:14;--y4:92}
+[data-t*="o" i]{--x1:59;--y1:34;--x2:61;--y2:53;--x3:60;--y3:84;--x4:61;--y4:93}
+[data-t*="門"]{--x1:48;--y1:35;--x2:61;--y2:55;--x3:27;--y3:98;--x4:20;--y4:89;--c4:var(--sk1)}
+[data-t*="年"]{--x1:45;--y1:35;--x2:43;--y2:43;--x3:60;--y3:84;--x4:94;--y4:89}
+[data-t*="ど"]{--x1:72;--y1:1;--x2:71;--y2:57;--x3:56;--y3:64;--x4:29;--y4:85}
+[data-t*="け"]{--x1:65;--y1:6;--x2:70;--y2:29;--x3:11;--y3:92;--x4:42;--y4:97;--c4:var(--sk1)}
+[data-t*="g" i]{--x1:90;--y1:32;--x2:41;--y2:35;--x3:51;--y3:89;--x4:67;--y4:96}
+[data-t*="作"]{--x1:69;--y1:6;--x2:68;--y2:35;--x3:31;--y3:75;--x4:69;--y4:84;--c1:var(--pk1);--c4:var(--sk1)}
+[data-t*="中"]{--x1:49;--y1:37;--x2:34;--y2:55;--x3:26;--y3:82;--x4:34;--y4:99;--c1:var(--pk1)}
+[data-t*="業"]{--x1:81;--y1:35;--x2:54;--y2:55;--x3:38;--y3:88;--x4:60;--y4:96;--c4:var(--sk1)}
+[data-t*="選"]{--x1:19;--y1:27;--x2:40;--y2:37;--x3:24;--y3:82;--x4:62;--y4:94;--c4:var(--sk1)}
+[data-t*="良"]{--x1:49;--y1:11;--x2:57;--y2:37;--x3:77;--y3:63;--x4:72;--y4:85;--c1:var(--pk1)}
+[data-t*="シ"]{--x1:73;--y1:27;--x2:30;--y2:28;--x3:43;--y3:88;--x4:28;--y4:93}
+[data-t*="ミ"]{--x1:85;--y1:2;--x2:71;--y2:64;--x3:59;--y3:94;--x4:100;--y4:74}
+[data-t*="ハ"]{--x1:75;--y1:23;--x2:71;--y2:66;--x3:43;--y3:73;--x4:37;--y4:75}
+[data-t*="比"]{--x1:66;--y1:0;--x2:27;--y2:36;--x3:75;--y3:70;--x4:41;--y4:84;--c1:var(--pk1)}
+[data-t*="ぬ"]{--x1:58;--y1:26;--x2:29;--y2:44;--x3:73;--y3:95;--x4:81;--y4:98}
+[data-t*="話"]{--x1:5;--y1:15;--x2:58;--y2:52;--x3:46;--y3:96;--x4:88;--y4:72;--c4:var(--sk1)}
+[data-t*="物"]{--x1:84;--y1:12;--x2:62;--y2:61;--x3:89;--y3:93;--x4:28;--y4:93}
+[data-t*="チ"]{--x1:37;--y1:34;--x2:65;--y2:45;--x3:40;--y3:92;--x4:62;--y4:88;--c1:var(--pk1);--c4:var(--sk1)}
+[data-t*="す"]{--x1:8;--y1:26;--x2:27;--y2:28;--x3:36;--y3:66;--x4:67;--y4:96;--c1:var(--pk1)}
+[data-t*="k" i]{--x1:63;--y1:23;--x2:40;--y2:65;--x3:79;--y3:72;--x4:96;--y4:82}
+[data-t*="直"]{--x1:59;--y1:13;--x2:33;--y2:33;--x3:92;--y3:87;--x4:59;--y4:75;--c4:var(--sk1)}
+[data-t*="読"]{--x1:14;--y1:34;--x2:32;--y2:43;--x3:92;--y3:78;--x4:33;--y4:86}
+[data-t*="画"]{--x1:47;--y1:10;--x2:65;--y2:37;--x3:42;--y3:69;--x4:39;--y4:97}
+[data-t*="キ"]{--x1:32;--y1:31;--x2:59;--y2:58;--x3:41;--y3:81;--x4:97;--y4:81}
+[data-t*="日"]{--x1:19;--y1:33;--x2:73;--y2:60;--x3:81;--y3:84;--x4:45;--y4:84}
+[data-t*="ぼ"]{--x1:42;--y1:19;--x2:68;--y2:67;--x3:8;--y3:92;--x4:75;--y4:95;--c4:var(--sk1)}
+[data-t*="う"]{--x1:26;--y1:9;--x2:31;--y2:30;--x3:42;--y3:70;--x4:20;--y4:99}
+[data-t*="書"]{--x1:85;--y1:29;--x2:64;--y2:44;--x3:58;--y3:69;--x4:77;--y4:86}
+[data-t*="較"]{--x1:39;--y1:3;--x2:26;--y2:58;--x3:90;--y3:91;--x4:2;--y4:82;--c4:var(--sk1)}
+[data-t*="ね"]{--x1:70;--y1:20;--x2:26;--y2:35;--x3:25;--y3:69;--x4:46;--y4:86}
+[data-t*="x" i]{--x1:63;--y1:7;--x2:33;--y2:42;--x3:70;--y3:66;--x4:34;--y4:91;--c4:var(--sk1)}
+[data-t*="手"]{--x1:70;--y1:20;--x2:69;--y2:67;--x3:63;--y3:92;--x4:42;--y4:90}
+[data-t*="5"]{--x1:90;--y1:2;--x2:53;--y2:42;--x3:92;--y3:87;--x4:16;--y4:83;--c4:var(--sk1)}
+[data-t*="ビ"]{--x1:52;--y1:31;--x2:54;--y2:58;--x3:60;--y3:96;--x4:9;--y4:82}
+[data-t*="f" i]{--x1:46;--y1:25;--x2:28;--y2:62;--x3:76;--y3:69;--x4:73;--y4:86}
+[data-t*="時"]{--x1:11;--y1:6;--x2:52;--y2:35;--x3:24;--y3:95;--x4:28;--y4:86}
+[data-t*="ひ"]{--x1:81;--y1:21;--x2:69;--y2:56;--x3:55;--y3:98;--x4:5;--y4:87;--c1:var(--pk1)}
+[data-t*="ス"]{--x1:81;--y1:22;--x2:68;--y2:50;--x3:79;--y3:75;--x4:68;--y4:80;--c1:var(--pk1)}
+[data-t*="ガ"]{--x1:52;--y1:8;--x2:43;--y2:63;--x3:63;--y3:96;--x4:16;--y4:96}
+[data-t*="め"]{--x1:80;--y1:24;--x2:38;--y2:61;--x3:48;--y3:70;--x4:3;--y4:81}
+[data-t*="外"]{--x1:26;--y1:18;--x2:38;--y2:40;--x3:31;--y3:74;--x4:49;--y4:73;--c1:var(--pk1)}
+[data-t*="そ"]{--x1:36;--y1:31;--x2:49;--y2:27;--x3:63;--y3:90;--x4:37;--y4:76;--c1:var(--pk1)}
+[data-t*="よ"]{--x1:38;--y1:1;--x2:41;--y2:39;--x3:47;--y3:81;--x4:70;--y4:82}
+[data-t*="1"]{--x1:4;--y1:33;--x2:45;--y2:29;--x3:61;--y3:80;--x4:70;--y4:91;--c4:var(--sk1)}
+[data-t*="用"]{--x1:4;--y1:22;--x2:60;--y2:29;--x3:7;--y3:83;--x4:94;--y4:82;--c1:var(--pk1)}
+[data-t*="試"]{--x1:63;--y1:10;--x2:64;--y2:53;--x3:80;--y3:75;--x4:61;--y4:89}
+[data-t*="ル"]{--x1:57;--y1:6;--x2:59;--y2:30;--x3:56;--y3:67;--x4:79;--y4:74}
+[data-t*="2"]{--x1:1;--y1:7;--x2:43;--y2:50;--x3:50;--y3:75;--x4:36;--y4:94}
+[data-t*="理"]{--x1:2;--y1:23;--x2:35;--y2:33;--x3:47;--y3:97;--x4:32;--y4:76}
+[data-t*="メ"]{--x1:82;--y1:27;--x2:67;--y2:31;--x3:40;--y3:69;--x4:32;--y4:80}
+[data-t*="ゼ"]{--x1:16;--y1:15;--x2:45;--y2:30;--x3:37;--y3:96;--x4:46;--y4:74;--c4:var(--sk1)}
+[data-t*="学"]{--x1:89;--y1:15;--x2:66;--y2:31;--x3:72;--y3:80;--x4:91;--y4:80}
+[data-t*="い"]{--x1:38;--y1:5;--x2:56;--y2:31;--x3:7;--y3:79;--x4:97;--y4:76}
+[data-t*="j" i]{--x1:19;--y1:9;--x2:75;--y2:54;--x3:32;--y3:78;--x4:15;--y4:76}
+[data-t*="ム"]{--x1:92;--y1:25;--x2:41;--y2:54;--x3:83;--y3:89;--x4:64;--y4:95}
+[data-t*="マ"]{--x1:64;--y1:5;--x2:55;--y2:36;--x3:24;--y3:69;--x4:70;--y4:91}
+[data-t*="し"]{--x1:18;--y1:17;--x2:32;--y2:51;--x3:76;--y3:90;--x4:61;--y4:92}
+[data-t*="活"]{--x1:48;--y1:27;--x2:30;--y2:67;--x3:63;--y3:74;--x4:61;--y4:76;--c1:var(--pk1)}
+[data-t*="ワ"]{--x1:81;--y1:24;--x2:30;--y2:42;--x3:47;--y3:97;--x4:28;--y4:94;--c4:var(--sk1)}
+[data-t*="ゆ"]{--x1:91;--y1:10;--x2:47;--y2:26;--x3:32;--y3:66;--x4:70;--y4:97;--c4:var(--sk1)}
+[data-t*="変"]{--x1:23;--y1:19;--x2:35;--y2:39;--x3:73;--y3:71;--x4:40;--y4:77}
+[data-t*="あ"]{--x1:65;--y1:33;--x2:40;--y2:45;--x3:48;--y3:94;--x4:20;--y4:78}
+[data-t*="ヘ"]{--x1:13;--y1:0;--x2:33;--y2:25;--x3:49;--y3:69;--x4:33;--y4:90}
+[data-t*="ぜ"]{--x1:87;--y1:38;--x2:67;--y2:42;--x3:44;--y3:62;--x4:67;--y4:91}
+[data-t*="り"]{--x1:24;--y1:19;--x2:40;--y2:63;--x3:47;--y3:73;--x4:72;--y4:81}
+[data-t*="ざ"]{--x1:49;--y1:1;--x2:59;--y2:51;--x3:48;--y3:62;--x4:8;--y4:87;--c4:var(--sk1)}
+[data-t*="計"]{--x1:56;--y1:9;--x2:34;--y2:49;--x3:88;--y3:82;--x4:27;--y4:91;--c1:var(--pk1)}
+[data-t*="え"]{--x1:61;--y1:33;--x2:60;--y2:45;--x3:71;--y3:91;--x4:26;--y4:81;--c1:var(--pk1)}
+[data-t*="同"]{--x1:31;--y1:37;--x2:57;--y2:34;--x3:94;--y3:68;--x4:68;--y4:85}
+[data-t*="ウ"]{--x1:66;--y1:37;--x2:39;--y2:29;--x3:43;--y3:84;--x4:39;--y4:84;--c4:var(--sk1)}
+[data-t*="で"]{--x1:42;--y1:23;--x2:42;--y2:48;--x3:93;--y3:69;--x4:27;--y4:100}
+[data-t*="コ"]{--x1:15;--y1:13;--x2:57;--y2:39;--x3:47;--y3:71;--x4:34;--y4:94;--c1:var(--pk1)}
+[data-t*="発"]{--x1:94;--y1:25;--x2:58;--y2:56;--x3:62;--y3:69;--x4:28;--y4:83}
+[data-t*="q" i]{--x1:42;--y1:8;--x2:40;--y2:39;--x3:29;--y3:72;--x4:56;--y4:98;--c4:var(--sk1)}
+[data-t*="モ"]{--x1:89;--y1:16;--x2:54;--y2:38;--x3:28;--y3:86;--x4:61;--y4:92;--c1:var(--pk1)}
+[data-t*="は"]{--x1:55;--y1:26;--x2:63;--y2:39;--x3:88;--y3:96;--x4:17;--y4:100;--c1:var(--pk1)}
+[data-t*="ぞ"]{--x1:22;--y1:14;--x2:59;--y2:26;--x3:84;--y3:83;--x4:31;--y4:88;--c4:var(--sk1)}
+[data-t*="ず"]{--x1:4;--y1:32;--x2:29;--y2:53;--x3:66;--y3:77;--x4:30;--y4:93;--c1:var(--pk1)}
+[data-t*="ら"]{--x1:96;--y1:6;--x2:26;--y2:47;--x3:25;--y3:67;--x4:49;--y4:88;--c1:var(--pk1)}
+[data-t*="ゾ"]{--x1:73;--y1:9;--x2:62;--y2:59;--x3:21;--y3:98;--x4:14;--y4:90;--c4:var(--sk1)}
+[data-t*="さ"]{--x1:51;--y1:28;--x2:32;--y2:26;--x3:8;--y3:78;--x4:65;--y4:78}
+[data-t*="下"]{--x1:23;--y1:23;--x2:32;--y2:31;--x3:14;--y3:71;--x4:53;--y4:81}
+[data-t*="ツ"]{--x1:55;--y1:10;--x2:52;--y2:48;--x3:51;--y3:80;--x4:48;--y4:95}
+[data-t*="ジ"]{--x1:46;--y1:10;--x2:40;--y2:40;--x3:26;--y3:62;--x4:49;--y4:76;--c4:var(--sk1)}
+[data-t*="む"]{--x1:39;--y1:0;--x2:47;--y2:39;--x3:15;--y3:91;--x4:90;--y4:99;--c4:var(--sk1)}
+[data-t*="ン"]{--x1:8;--y1:12;--x2:59;--y2:66;--x3:58;--y3:82;--x4:28;--y4:92}
+[data-t*="見"]{--x1:25;--y1:19;--x2:39;--y2:50;--x3:57;--y3:65;--x4:90;--y4:80}
+[data-t*="ノ"]{--x1:14;--y1:8;--x2:37;--y2:67;--x3:47;--y3:73;--x4:41;--y4:97}
+[data-t*="ザ"]{--x1:39;--y1:7;--x2:68;--y2:58;--x3:59;--y3:80;--x4:6;--y4:89}
+[data-t*="ド"]{--x1:26;--y1:10;--x2:37;--y2:54;--x3:15;--y3:75;--x4:79;--y4:81}
+[data-t*="お"]{--x1:64;--y1:9;--x2:46;--y2:47;--x3:25;--y3:63;--x4:36;--y4:88;--c4:var(--sk1)}
+[data-t^="あ"]{--sz:1.04;--al:1.09}
+[data-t^="い"]{--sz:0.88;--al:1.01}
+[data-t^="う"]{--sz:0.91;--al:0.97}
+[data-t^="え"]{--sz:1.07;--al:0.92}
+[data-t^="お"]{--sz:0.87;--al:1.06}
+[data-t^="か"]{--sz:1.11;--al:0.99}
+[data-t^="き"]{--sz:0.98;--al:1.01}
+[data-t^="く"]{--sz:1.16;--al:1.08}
+[data-t^="け"]{--sz:1.14;--al:0.99}
+[data-t^="こ"]{--sz:1.10;--al:1.05}
+[data-t^="さ"]{--sz:0.85;--al:1.05}
+[data-t^="し"]{--sz:0.85;--al:0.97}
+[data-t^="す"]{--sz:0.94;--al:1.05}
+[data-t^="せ"]{--sz:1.24;--al:0.97}
+[data-t^="そ"]{--sz:1.22;--al:1.14}
+[data-t^="た"]{--sz:0.89;--al:1.09}
+[data-t^="ち"]{--sz:1.01;--al:1.13}
+[data-t^="つ"]{--sz:0.99;--al:1.07}
+[data-t^="て"]{--sz:0.88;--al:1.07}
+[data-t^="と"]{--sz:1.05;--al:0.99}
+[data-t^="な"]{--sz:1.15;--al:1.14}
+[data-t^="に"]{--sz:1.11;--al:0.97}
+[data-t^="ぬ"]{--sz:1.12;--al:1.15}
+[data-t^="ね"]{--sz:1.08;--al:1.01}
+[data-t^="の"]{--sz:0.87;--al:1.00}
+[data-t^="は"]{--sz:1.03;--al:1.03}
+[data-t^="ひ"]{--sz:1.04;--al:1.09}
+[data-t^="ふ"]{--sz:0.91;--al:1.15}
+[data-t^="へ"]{--sz:1.11;--al:1.08}
+[data-t^="ほ"]{--sz:1.12;--al:1.11}
+[data-t^="ま"]{--sz:1.20;--al:0.99}
+[data-t^="み"]{--sz:1.02;--al:0.94}
+[data-t^="む"]{--sz:1.05;--al:1.00}
+[data-t^="め"]{--sz:0.91;--al:1.02}
+[data-t^="も"]{--sz:0.86;--al:0.95}
+[data-t^="や"]{--sz:0.99;--al:1.15}
+[data-t^="ゆ"]{--sz:0.89;--al:0.96}
+[data-t^="よ"]{--sz:1.11;--al:1.14}
+[data-t^="ら"]{--sz:1.23;--al:1.05}
+[data-t^="り"]{--sz:0.87;--al:1.09}
+[data-t^="る"]{--sz:0.95;--al:0.97}
+[data-t^="れ"]{--sz:0.97;--al:1.01}
+[data-t^="ろ"]{--sz:1.19;--al:1.13}
+[data-t^="わ"]{--sz:0.87;--al:1.08}
+[data-t^="を"]{--sz:1.08;--al:1.10}
+[data-t^="ん"]{--sz:1.01;--al:1.13}
+[data-t^="が"]{--sz:0.97;--al:1.07}
+[data-t^="ぎ"]{--sz:1.12;--al:1.09}
+[data-t^="ぐ"]{--sz:1.06;--al:1.10}
+[data-t^="げ"]{--sz:0.98;--al:0.95}
+[data-t^="ご"]{--sz:1.14;--al:1.02}
+[data-t^="ざ"]{--sz:1.17;--al:0.94}
+[data-t^="じ"]{--sz:1.23;--al:1.07}
+[data-t^="ず"]{--sz:1.15;--al:1.00}
+[data-t^="ぜ"]{--sz:1.02;--al:1.05}
+[data-t^="ぞ"]{--sz:0.88;--al:1.06}
+[data-t^="だ"]{--sz:1.01;--al:0.94}
+[data-t^="で"]{--sz:0.92;--al:1.11}
+[data-t^="ど"]{--sz:1.15;--al:0.92}
+[data-t^="ば"]{--sz:1.03;--al:1.03}
+[data-t^="び"]{--sz:1.16;--al:0.95}
+[data-t^="ぶ"]{--sz:1.03;--al:0.99}
+[data-t^="べ"]{--sz:1.18;--al:1.13}
+[data-t^="ぼ"]{--sz:0.91;--al:1.14}
+[data-t^="ア"]{--sz:0.97;--al:1.05}
+[data-t^="イ"]{--sz:1.17;--al:1.10}
+[data-t^="ウ"]{--sz:1.11;--al:0.95}
+[data-t^="エ"]{--sz:0.87;--al:1.08}
+[data-t^="オ"]{--sz:0.92;--al:1.12}
+[data-t^="カ"]{--sz:0.96;--al:1.11}
+[data-t^="キ"]{--sz:1.08;--al:0.98}
+[data-t^="ク"]{--sz:1.09;--al:1.03}
+[data-t^="ケ"]{--sz:1.16;--al:0.97}
+[data-t^="コ"]{--sz:0.96;--al:0.97}
+[data-t^="サ"]{--sz:1.10;--al:1.11}
+[data-t^="シ"]{--sz:0.94;--al:1.13}
+[data-t^="ス"]{--sz:1.16;--al:1.10}
+[data-t^="セ"]{--sz:1.24;--al:1.13}
+[data-t^="ソ"]{--sz:1.19;--al:1.13}
+[data-t^="タ"]{--sz:0.99;--al:1.03}
+[data-t^="チ"]{--sz:1.07;--al:0.92}
+[data-t^="ツ"]{--sz:1.02;--al:1.14}
+[data-t^="テ"]{--sz:0.87;--al:1.15}
+[data-t^="ト"]{--sz:0.99;--al:1.13}
+[data-t^="ナ"]{--sz:0.88;--al:1.01}
+[data-t^="ニ"]{--sz:1.23;--al:1.13}
+[data-t^="ヌ"]{--sz:1.25;--al:1.06}
+[data-t^="ネ"]{--sz:1.17;--al:1.12}
+[data-t^="ノ"]{--sz:1.09;--al:1.04}
+[data-t^="ハ"]{--sz:0.91;--al:1.10}
+[data-t^="ヒ"]{--sz:0.92;--al:1.04}
+[data-t^="フ"]{--sz:1.23;--al:0.93}
+[data-t^="ヘ"]{--sz:1.16;--al:1.08}
+[data-t^="ホ"]{--sz:0.87;--al:1.08}
+[data-t^="マ"]{--sz:1.07;--al:1.11}
+[data-t^="ミ"]{--sz:1.13;--al:1.10}
+[data-t^="ム"]{--sz:0.97;--al:0.96}
+[data-t^="メ"]{--sz:1.07;--al:1.10}
+[data-t^="モ"]{--sz:0.96;--al:1.11}
+[data-t^="ヤ"]{--sz:1.25;--al:1.12}
+[data-t^="ユ"]{--sz:0.93;--al:0.98}
+[data-t^="ヨ"]{--sz:0.95;--al:1.03}
+[data-t^="ラ"]{--sz:1.14;--al:0.99}
+[data-t^="リ"]{--sz:0.87;--al:0.96}
+[data-t^="ル"]{--sz:1.05;--al:0.99}
+[data-t^="レ"]{--sz:0.87;--al:1.02}
+[data-t^="ロ"]{--sz:1.00;--al:0.90}
+[data-t^="ワ"]{--sz:0.87;--al:0.93}
+[data-t^="ン"]{--sz:1.11;--al:1.12}
+[data-t^="ガ"]{--sz:0.86;--al:1.06}
+[data-t^="ギ"]{--sz:1.18;--al:1.02}
+[data-t^="グ"]{--sz:1.14;--al:1.06}
+[data-t^="ゲ"]{--sz:0.91;--al:1.08}
+[data-t^="ゴ"]{--sz:0.90;--al:0.98}
+[data-t^="ザ"]{--sz:0.96;--al:1.09}
+[data-t^="ジ"]{--sz:1.03;--al:1.04}
+[data-t^="ズ"]{--sz:1.20;--al:1.05}
+[data-t^="ゼ"]{--sz:1.12;--al:1.13}
+[data-t^="ゾ"]{--sz:0.90;--al:1.08}
+[data-t^="ダ"]{--sz:1.18;--al:0.91}
+[data-t^="デ"]{--sz:0.94;--al:1.03}
+[data-t^="ド"]{--sz:1.23;--al:1.12}
+[data-t^="バ"]{--sz:1.05;--al:1.05}
+[data-t^="ビ"]{--sz:1.19;--al:1.05}
+[data-t^="ブ"]{--sz:1.05;--al:0.98}
+[data-t^="ベ"]{--sz:1.05;--al:1.05}
+[data-t^="ボ"]{--sz:0.97;--al:1.00}
+[data-t^="ー"]{--sz:1.10;--al:1.08}
+[data-t^="a" i]{--sz:1.17;--al:0.99}
+[data-t^="b" i]{--sz:1.19;--al:0.91}
+[data-t^="c" i]{--sz:1.06;--al:1.03}
+[data-t^="d" i]{--sz:0.98;--al:0.96}
+[data-t^="e" i]{--sz:0.89;--al:1.14}
+[data-t^="f" i]{--sz:1.20;--al:1.03}
+[data-t^="g" i]{--sz:1.04;--al:1.09}
+[data-t^="h" i]{--sz:1.01;--al:1.00}
+[data-t^="i" i]{--sz:1.18;--al:1.03}
+[data-t^="j" i]{--sz:0.88;--al:0.92}
+[data-t^="k" i]{--sz:1.05;--al:1.01}
+[data-t^="l" i]{--sz:0.90;--al:0.92}
+[data-t^="m" i]{--sz:1.09;--al:0.93}
+[data-t^="n" i]{--sz:1.03;--al:1.07}
+[data-t^="o" i]{--sz:0.99;--al:0.94}
+[data-t^="p" i]{--sz:0.96;--al:0.93}
+[data-t^="q" i]{--sz:1.00;--al:0.94}
+[data-t^="r" i]{--sz:0.98;--al:1.09}
+[data-t^="s" i]{--sz:1.21;--al:0.94}
+[data-t^="t" i]{--sz:1.10;--al:1.06}
+[data-t^="u" i]{--sz:0.86;--al:1.10}
+[data-t^="v" i]{--sz:0.93;--al:1.04}
+[data-t^="w" i]{--sz:1.18;--al:0.92}
+[data-t^="x" i]{--sz:0.90;--al:1.03}
+[data-t^="y" i]{--sz:1.01;--al:1.03}
+[data-t^="z" i]{--sz:1.21;--al:1.03}
+[data-t^="0"]{--sz:0.95;--al:0.99}
+[data-t^="1"]{--sz:1.04;--al:1.07}
+[data-t^="2"]{--sz:0.88;--al:0.97}
+[data-t^="3"]{--sz:1.07;--al:1.05}
+[data-t^="4"]{--sz:1.00;--al:1.04}
+[data-t^="5"]{--sz:0.97;--al:0.97}
+[data-t^="6"]{--sz:1.15;--al:0.91}
+[data-t^="7"]{--sz:1.22;--al:1.01}
+[data-t^="8"]{--sz:1.14;--al:1.11}
+[data-t^="9"]{--sz:1.22;--al:1.13}
+[data-t^="日"]{--sz:1.01;--al:1.11}
+[data-t^="本"]{--sz:0.88;--al:0.97}
+[data-t^="年"]{--sz:1.12;--al:1.04}
+[data-t^="月"]{--sz:1.18;--al:0.93}
+[data-t^="方"]{--sz:1.11;--al:0.95}
+[data-t^="法"]{--sz:0.91;--al:0.99}
+[data-t^="入"]{--sz:1.00;--al:0.98}
+[data-t^="門"]{--sz:0.88;--al:1.09}
+[data-t^="話"]{--sz:1.08;--al:1.10}
+[data-t^="作"]{--sz:1.10;--al:0.93}
+[data-t^="設"]{--sz:0.97;--al:1.09}
+[data-t^="計"]{--sz:0.99;--al:0.94}
+[data-t^="開"]{--sz:1.07;--al:1.12}
+[data-t^="発"]{--sz:1.18;--al:1.05}
+[data-t^="環"]{--sz:1.20;--al:1.01}
+[data-t^="境"]{--sz:1.21;--al:1.13}
+[data-t^="記"]{--sz:1.10;--al:1.13}
+[data-t^="事"]{--sz:1.21;--al:1.04}
+[data-t^="実"]{--sz:0.91;--al:1.03}
+[data-t^="装"]{--sz:1.11;--al:0.93}
+[data-t^="使"]{--sz:1.01;--al:1.14}
+[data-t^="学"]{--sz:0.94;--al:1.11}
+[data-t^="考"]{--sz:0.90;--al:0.93}
+[data-t^="読"]{--sz:1.02;--al:0.93}
+[data-t^="書"]{--sz:1.01;--al:1.09}
+[data-t^="見"]{--sz:0.96;--al:0.90}
+[data-t^="直"]{--sz:1.16;--al:1.08}
+[data-t^="新"]{--sz:0.91;--al:1.07}
+[data-t^="人"]{--sz:1.04;--al:1.03}
+[data-t^="大"]{--sz:0.99;--al:1.08}
+[data-t^="小"]{--sz:1.12;--al:1.13}
+[data-t^="中"]{--sz:1.02;--al:1.12}
+[data-t^="上"]{--sz:0.96;--al:1.08}
+[data-t^="下"]{--sz:1.05;--al:1.13}
+[data-t^="時"]{--sz:1.11;--al:0.95}
+[data-t^="間"]{--sz:1.11;--al:1.04}
+[data-t^="情"]{--sz:1.09;--al:1.07}
+[data-t^="報"]{--sz:0.91;--al:0.92}
+[data-t^="画"]{--sz:0.97;--al:1.05}
+[data-t^="像"]{--sz:1.12;--al:1.14}
+[data-t^="自"]{--sz:0.86;--al:1.09}
+[data-t^="動"]{--sz:1.15;--al:0.96}
+[data-t^="生"]{--sz:0.92;--al:1.09}
+[data-t^="成"]{--sz:0.99;--al:0.95}
+[data-t^="的"]{--sz:1.05;--al:0.98}
+[data-t^="用"]{--sz:0.87;--al:1.12}
+[data-t^="出"]{--sz:1.07;--al:0.92}
+[data-t^="力"]{--sz:0.99;--al:1.01}
+[data-t^="業"]{--sz:0.86;--al:1.02}
+[data-t^="会"]{--sz:0.97;--al:0.95}
+[data-t^="社"]{--sz:1.09;--al:1.13}
+[data-t^="仕"]{--sz:0.88;--al:1.13}
+[data-t^="思"]{--sz:0.88;--al:0.96}
+[data-t^="良"]{--sz:0.93;--al:1.02}
+[data-t^="悪"]{--sz:1.24;--al:0.90}
+[data-t^="何"]{--sz:1.06;--al:1.02}
+[data-t^="今"]{--sz:1.23;--al:0.96}
+[data-t^="前"]{--sz:1.07;--al:0.97}
+[data-t^="後"]{--sz:1.08;--al:1.13}
+[data-t^="手"]{--sz:0.92;--al:1.04}
+[data-t^="物"]{--sz:0.99;--al:0.94}
+[data-t^="気"]{--sz:0.98;--al:0.94}
+[data-t^="分"]{--sz:1.07;--al:0.95}
+[data-t^="同"]{--sz:1.16;--al:0.93}
+[data-t^="内"]{--sz:1.22;--al:0.96}
+[data-t^="外"]{--sz:0.98;--al:1.09}
+[data-t^="理"]{--sz:0.94;--al:1.10}
+[data-t^="解"]{--sz:0.92;--al:1.13}
+[data-t^="説"]{--sz:0.86;--al:1.06}
+[data-t^="比"]{--sz:1.18;--al:0.93}
+[data-t^="較"]{--sz:0.99;--al:1.00}
+[data-t^="選"]{--sz:1.08;--al:0.98}
+[data-t^="活"]{--sz:1.18;--al:0.97}
+[data-t^="定"]{--sz:1.08;--al:1.08}
+[data-t^="変"]{--sz:1.24;--al:1.11}
+[data-t^="更"]{--sz:1.03;--al:1.10}
+[data-t^="管"]{--sz:0.89;--al:1.03}
+[data-t^="技"]{--sz:1.05;--al:1.14}
+[data-t^="術"]{--sz:0.90;--al:0.94}
+[data-t^="基"]{--sz:1.05;--al:0.92}
+[data-t^="試"]{--sz:0.87;--al:1.01}
+[data-t^="検"]{--sz:0.87;--al:1.10}
+[data-t^="証"]{--sz:0.88;--al:0.93}
+        </style>
     </body>
 </html>

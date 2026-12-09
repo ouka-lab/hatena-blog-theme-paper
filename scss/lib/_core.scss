@@ -1,267 +1,265 @@
+/* ── ベース ─────────────────────────────────────────────── */
 html,
 body {
     font-family: $font-family-base;
     color: $text;
-    line-height: 1.6;
+    line-height: 1.85;
+    -webkit-font-smoothing: antialiased;
 }
-
-// ── グロー背景 ──────────────────────────────────────────────────────────────
-// backgroundImage は glow-bg.js が動的に書き換える
-// トランジションで滑らかに切り替わるようにする
 html {
     background-color: $background;
-    transition: background-image 0s; // グラデーション自体はトランジション不可のため JS 側でフェード
+    @if $enable-paper-texture {
+        // 紙の質感: 細かい粒子 + ごく薄い染み
+        background-image:
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .35 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E"),
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1600'%3E%3Cdefs%3E%3Cfilter id='w' x='-40%25' y='-40%25' width='180%25' height='180%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='3' seed='9' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='260'/%3E%3CfeGaussianBlur stdDeviation='40'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23w)' style='mix-blend-mode:multiply'%3E%3Cellipse cx='1250' cy='260' rx='300' ry='220' fill='%23f08cb4' opacity='.10'/%3E%3Cellipse cx='260' cy='1180' rx='340' ry='240' fill='%239ccc3c' opacity='.09'/%3E%3Cellipse cx='1300' cy='1350' rx='220' ry='160' fill='%237fb8e6' opacity='.08'/%3E%3C/g%3E%3C/svg%3E");
+        background-size: 300px 300px, cover;
+        background-repeat: repeat, no-repeat;
+        background-attachment: scroll, fixed;
+    }
 }
-// ────────────────────────────────────────────────────────────────────────────
+
 a {
     color: $link;
+    font-weight: 600;
+    text-decoration: none;
     &:hover {
         color: $hover;
+        text-decoration: underline;
+        text-underline-offset: 4px;
     }
     &.keyword {
+        font-weight: inherit;
         text-decoration: none;
         border-bottom: 1px dotted $border;
         color: $text;
     }
 }
-h1,h2,h3,h4,h5,h6 {
-    color: $text-header;
-    line-height: 1.3;
+h1, h2, h3, h4, h5, h6 {
+    font-family: $font-family-heading;
+    font-weight: 500;
+    color: $text-deep;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
     a {
-        color: $text-header;
-        text-decoration: none;
+        color: $text-deep;
+        font-weight: inherit;
         &:hover {
-            color: $hover;
+            color: $text-strong;
         }
     }
 }
 
-/* container */
-/* container */
+/* ── レイアウト（1カラム。一覧ページだけ幅広） ───────────────── */
 #container,
 #footer {
-    padding-left: 10px;
-    padding-right: 10px;
-    padding-top: 2em; // Added top padding/margin as requested
-    @media #{$mq-sm} {
-        width: 750px; // Slightly wider
-        margin: 0 auto; // Reset
-        padding-left: 0;
-        padding-right: 0;
-    }
-    @media #{$mq-md} {
-        width: 980px; // Wider
-    }
-    @media #{$mq-lg} {
-        width: 1200px; // Added support for large screens to reduce side margins
-    }
+    box-sizing: border-box;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-left: 24px;
+    padding-right: 24px;
 }
-
-/* 2カラムレイアウト */
+#container {
+    padding-top: 2rem; // 一覧ではブログ名を出さないぶんの上余白
+    padding-bottom: 6rem; // #footer が無い（PRO で非表示）場合でも下に余白を確保
+}
 #content-inner {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    @media #{$mq-sm} {
-        flex-direction: row;
-    }
+    display: block;
 }
 #wrapper {
-    @media #{$mq-sm} {
-        width: 500px; // Adjusted for wider container
-    }
-    @media #{$mq-md} {
-        width: 650px; // Adjusted
-    }
-    @media #{$mq-lg} {
-        width: 850px; // Adjusted for large screens
-    }
+    max-width: 720px;
+    margin: 0 auto;
 }
 #box2 {
-    @media #{$mq-sm} {
-        width: 200px;
-    }
-    @media #{$mq-md} {
-        width: 300px;
-    }
+    max-width: 720px;
+    margin: 4em auto 0;
 }
-
-/* 下記のスタイルを適用するとテーマを1カラムレイアウトにできます。
-利用するにはコメントアウトを解除してください。
-（2カラムレイアウトの場合はコメントアウト全体が不要です）
-
-#content-inner {
-    flex-direction: column;
-    align-items: center;
-}
-#wrapper {
-    @media #{$mq-sm} {
-        width: 100%;
-    }
-    @media #{$mq-md} {
-        max-width: 720px;
-    }
-}
-#box2 {
-    width: 100%;
-    @media #{$mq-sm} {
-        width: 100%;
-    }
-    @media #{$mq-md} {
-        width: 100%;
-    }
-}
-
 #box2-inner {
-    display: flex;
-    flex-wrap: wrap;
-    flex-direction: column;
-    justify-content: flex-start;
-    @media #{$mq-sm} {
-        margin-left: -20px;
-        flex-direction: row;
-    }
-    @media #{$mq-md} {
-        margin-left: -30px;
-    }
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2em;
 }
-.hatena-module {
-    width: 100%;
-    @media #{$mq-sm} {
-        width: 33.3333%;
+.page-archive {
+    #wrapper,
+    #box2 {
+        max-width: none;
     }
-    @media #{$mq-md} {
-        padding-left: 30px;
+    #box2-inner {
+        @media #{$mq-sm} {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        @media #{$mq-md} {
+            grid-template-columns: repeat(3, 1fr);
+        }
     }
 }
 
----- END 1カラム */
-
-/* ヘッダ */
+/* ── ヘッダ ─────────────────────────────────────────────── */
+// ブログ名は記事ページの右上にだけ小さく出す（一覧は <title> があるので出さない）
 #blog-title {
-    margin: 1em 0 2.5em 0; // Increased bottom margin
-    text-align: center;
-    @media #{$mq-sm} {
-        margin: 1.5em 0 3em 0; // Increased bottom margin
-        text-align: center;
-    }
+    display: none;
+}
+.page-entry #container {
+    padding-top: 0;
+}
+.page-entry #blog-title {
+    display: block;
+    margin: 0 0 1.25em;
+    padding: 10px 0 0;
+    text-align: right;
 }
 #title {
     margin: 0;
-    font-size: 2.5rem; // Increased size significantly
-    font-weight: bold;
-    @media #{$mq-md} {
-        font-size: 3rem;
-    }
+    font-family: $font-family-heading;
+    font-size: .8rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.4;
     a {
-        color: $text;
-        text-decoration: none; // Ensure no underline
+        color: #bdbdbd;
+        font-weight: 500;
+        text-decoration: none;
+        &:hover {
+            color: $text;
+        }
     }
 }
 #blog-description {
-    font-weight: normal;
-    font-size: .8rem;
-    margin: 0.5em 0 0;
-    color: $text-header;
+    display: none;
 }
-.newsletter-banner {
-    position: fixed;
-    left: 50%;
-    bottom: 20px;
-    transform: translateX(-50%);
-    z-index: 1000;
-
-    @media #{$mq-sm} {
-        left: auto;
-        right: 30px;
-        bottom: 30px;
-        transform: none;
-    }
-}
-.newsletter-banner-btn {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    position: relative;
-    height: 33px;
-    padding: 0 20px;
-    white-space: nowrap;
-    font-size: 12px;
-    font-weight: bold;
-    color: #ffffff !important;
-    background-color: $btn;
-    text-decoration: none;
-    border-radius: 16.5px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-
-    &::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        border-radius: 16.5px;
-        background-color: $btn;
-        z-index: -1;
-        animation: pulse-ripple-pill 2s infinite;
-    }
-
-    &:hover {
-        opacity: 0.9;
-    }
-}
-
-/* ヘッダ画像を設定したとき */
 .header-image-enable {
-    #blog-title {
-        margin: 0 0 2em;
-    }
     #blog-title-inner {
         display: flex;
-        flex-direction: row;
         align-items: center;
     }
     #blog-title-content {
-        margin-left: 10px;
-        margin-right: 10px;
+        margin-left: 12px;
     }
 }
-
-/* タイトル下HTML */
 #top-editarea {
     margin-bottom: 1em;
 }
-
-/* パンくず（カテゴリー、記事ページで表示されます） */
 .breadcrumb {
-    font-size: .9rem;
+    font-family: $font-family-heading;
+    font-size: .8rem;
+    color: $text-light;
 }
 
-/* entry */
+/* ── 一覧（アーカイブ・カテゴリ）: 角丸サムネイルを3列、日付のみ ── */
+.page-archive {
+    .archive-header-category {
+        text-align: left;
+        margin-bottom: 2em;
+    }
+    .archive-entries {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px 40px;
+        @media #{$mq-sm} {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        @media #{$mq-md} {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        // insert-ads.js が差し込む広告は行全体を使う
+        > div {
+            grid-column: 1 / -1;
+            margin-bottom: 0 !important;
+        }
+    }
+    .archive-entry {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        padding: 0;
+        background: none;
+        line-height: 1.5;
+    }
+    // ヘッダの中身（日付・タイトル）を直接並べ替えられるようにする
+    .archive-entry-header {
+        display: contents;
+    }
+    // 画像（自動生成サムネイル）にタイトルが入るため、文字のタイトルは視覚的に隠す
+    .entry-title {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+    // サムネイルが無い記事だけ、文字のタイトルを出す
+    .archive-entry:not(:has(.entry-thumb)) .entry-title {
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip: auto;
+        white-space: normal;
+        order: 1;
+        font-size: 1.1rem;
+    }
+    .entry-thumb-link {
+        display: block;
+        order: 1;
+    }
+    .entry-thumb {
+        width: 100%;
+        aspect-ratio: 1200 / 630;
+        height: auto;
+        border-radius: $radius-thumb;
+        background-color: $bg-light;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        box-shadow: 0 0 0 1px rgba(60, 50, 30, 0.07);
+        transition: transform .35s ease;
+    }
+    .archive-entry:hover .entry-thumb {
+        transform: translateY(-3px);
+    }
+    .date {
+        order: 2;
+        display: block;
+        margin: 8px 0 0;
+        text-align: right;
+        font-family: $font-family-heading;
+        font-size: .75rem;
+        letter-spacing: .04em;
+        a {
+            color: $text-light;
+            font-weight: 400;
+            text-decoration: none;
+        }
+    }
+    // 説明文・カテゴリ・SNSボタンは一覧では出さない
+    .categories,
+    .archive-entry-body {
+        display: none;
+    }
+}
+
+/* ── 記事（紙の枠なし。白地にそのまま載せる） ───────────────── */
 .entry {
     position: relative;
-    margin-bottom: 2em; // Reduced from 4em
-    background-color: rgba($bg-content, 0.4); // Frosted glass card
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    padding: 2em; // Added padding to separate text from edge
-    border-radius: 5px; // Optional: slight rounding
+    margin-bottom: 4em;
 }
 .entry-header {
-    padding-bottom: 0.5em; // Reduced from 1em
-    margin-bottom: 1em; // Reduced from 2em
-    border-bottom: none; // Removed as requested
+    margin-bottom: 2em;
     position: relative;
 }
 .date {
-    margin-bottom: .5em;
-    font-size: .9rem;
-    display: flex; // Use flexbox
-    justify-content: space-between; // Align items to edges
-    align-items: baseline; // Align text baselines
+    margin-bottom: .8em;
+    font-family: $font-family-heading;
+    font-size: .75rem;
+    letter-spacing: .04em;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
     a {
         color: $text-light;
+        font-weight: 400;
         text-decoration: none;
         &:hover {
             text-decoration: underline;
@@ -269,60 +267,68 @@ h1,h2,h3,h4,h5,h6 {
     }
 }
 .entry-title {
-    margin: 0 0 .3em;
-    font-size: 2rem;
+    margin: 0 0 .4em;
+    font-size: 1.8rem;
+    font-weight: 500;
     @media #{$mq-md} {
         font-size: 2rem;
     }
     a {
-        color: $text-header; // #F14E32
+        color: $text-strong;
         text-decoration: none;
         &:hover {
-            color: darken($text-header, 10%);
             text-decoration: underline;
+            text-underline-offset: 6px;
         }
     }
 }
 .categories {
-    margin: .5em 0;
-    font-size: .8rem;
+    margin: .8em 0;
+    font-family: $font-family-heading;
+    font-size: .75rem;
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 4px 14px;
     a {
-        margin-right: 0;
-        padding: 3px 8px;
-        background-color: $bg-content;
-        border: 1px solid darken($border, 5%);
-        border-radius: 4px;
         color: $text;
+        font-weight: 400;
         text-decoration: none;
         &::before {
             content: "#";
-            color: $text-description;
-            margin-right: 2px;
+            color: $link;
+            margin-right: 1px;
         }
         &:hover {
-            color: $hover;
-            background-color: darken($bg-content, 2%);
+            color: $text-strong;
+            text-decoration: underline;
         }
     }
 }
 .read-time {
     color: $text-light;
     font-size: .75rem;
-    // Removed text-align and margin-top as they are handled by flex parent
 }
-
-/* 「編集する」ボタン */
+.translate-switch {
+    margin: .5em 0 1em;
+    font-size: .85rem;
+}
 .entry-header-menu {
     position: absolute;
     top: 0;
     right: 0;
 }
 
+/* 蛍光ペン（薄いピンク）: <u> と、JS が付ける .pencil-line */
+.entry-content u,
+.pencil-line {
+    text-decoration: none;
+    background: linear-gradient(transparent 55%, $highlight 55%);
+    padding: 0 2px;
+}
+
 /* 記事内の書式 */
 .entry-content {
+    counter-reset: section;
     img,
     video {
         max-width: 100%;
@@ -336,104 +342,95 @@ h1,h2,h3,h4,h5,h6 {
             height: auto;
         }
     }
-    u {
-        text-decoration: none;
-        background: linear-gradient(transparent 55%, rgba($highlight, 0.5) 55%);
+    p {
+        margin: 1.2em 0;
     }
-    h1,
-    h2,
-    h3,
-    h4,
-    h5,
-    h6 {
-        margin: 1.4em 0 0.8em 0;
+    strong {
+        color: $text-strong;
+    }
+    h1, h2, h3, h4, h5, h6 {
+        margin: 2.6em 0 1em;
     }
     h1 {
-        font-size: 1.5rem;
-        border-bottom: 1px solid $border;
-        @media #{$mq-md} {
-            font-size: 1.7rem;
-        }
-        &::before {
-            content: "# ";
-            color: $text-header-symbol-color;
-            font-size: 1.3rem;
-        }
+        font-size: 1.6rem;
     }
     h2 {
-        font-size: 1.4rem;
-        border-bottom: 1px solid $border;
-        @media #{$mq-md} {
-            font-size: 1.5rem;
-        }
+        font-size: 1.35rem;
+        counter-increment: section;
         &::before {
-            content: "## ";
-            color: $text-header-symbol-color;
-            font-size: 1.2rem;
+            content: counter(section) ".";
+            color: $link;
+            margin-right: .6em;
         }
     }
     h3 {
-        font-size: 1.2rem;
-        @media #{$mq-md} {
-            font-size: 1.3rem;
-        }
-    }
-    h4 {
         font-size: 1.1rem;
+        color: $text;
+        margin-top: 2em;
     }
-    h5 {
-        font-size: 1rem;
-    }
-    h6 {
-        font-size: .9rem;
-    }
-    ul,
-    ol,
-    dl,
-    dd {
+    h4 { font-size: 1rem; }
+    h5 { font-size: .95rem; }
+    h6 { font-size: .9rem; }
+
+    ul, ol, dl, dd {
         margin: 0 0 1em 1.5em;
         padding: 0;
-        &:not(:first-child) { /* Added to ensure spacing between sequential dl blocks */
+        &:not(:first-child) {
             margin-top: 1em;
         }
         li {
-            ul,ol {
+            ul, ol {
                 margin-bottom: 0;
                 margin-top: 0 !important;
             }
         }
     }
+    li::marker {
+        color: $text-light;
+    }
+
+    // 論文風の表: 上下に太い罫線、見出し行の下に細い罫線
     table {
         border-collapse: collapse;
         border-spacing: 0;
-        border-bottom: 1em;
-        margin-bottom: 1em;
+        margin: 2em 0;
         width: 100%;
         overflow: auto;
         display: block;
-        font-size: .8rem;
+        font-size: .85rem;
+        border-top: 2px solid $text-deep;
+        border-bottom: 2px solid $text-deep;
         @media #{$mq-md} {
             font-size: .9rem;
         }
     }
     table th,
     table td {
-        border: 1px solid $border;
-        padding: 5px 10px;
+        border: none;
+        border-bottom: 1px solid $border;
+        padding: 8px 12px;
+        text-align: left;
     }
     table th {
-        background: $bg-light;
+        font-family: $font-family-heading;
+        font-size: .8rem;
+        font-weight: 500;
+        color: $text-deep;
+        background: none;
+        border-bottom: 1px solid $text-deep;
+    }
+    table tr:last-child td {
+        border-bottom: none;
     }
 
+    // 引用: 左に細い黒線だけ
     blockquote {
-        border-left: 5px solid $text-header; // Orange border
-        border-top: none;
-        border-right: none;
-        border-bottom: none;
-        border-radius: 5px; // Rounded corners
-        background: $bg-quote; // #F0EFE7
-        margin: 0 0 10px;
-        padding: 20px 25px; // Increased padding for "extended" feel
+        margin: 2em 0;
+        padding: 4px 0 4px 24px;
+        border: none;
+        border-left: 2px solid $text-deep;
+        background: none;
+        color: $text-deep;
         p:first-of-type {
             margin-top: 0;
         }
@@ -448,12 +445,12 @@ h1,h2,h3,h4,h5,h6 {
     pre {
         background: $bg-light;
         border: 1px solid $border;
-        border-radius: 3px;
+        border-radius: 6px;
         white-space: pre-wrap;
         text-overflow: ellipsis;
-        line-height: 1.3;
-        font-size: .8rem;
-        padding: 10px;
+        line-height: 1.7;
+        font-size: .85rem;
+        padding: 18px 20px;
         & > code {
             margin: 0;
             padding: 0;
@@ -464,26 +461,35 @@ h1,h2,h3,h4,h5,h6 {
         }
     }
     code {
-        font-size: 90%;
+        font-size: .88em;
         margin: 0 2px;
-        padding: 0px 5px;
+        padding: 2px 6px;
         background-color: $bg-light;
-        color: $text-code;
-        border-radius: 3px;
+        color: $text-deep;
+        border-radius: 4px;
         word-wrap: break-word;
         overflow-wrap: break-word;
     }
     hr {
-        width: 50%;
-        border: 0;
+        width: 100%;
         border: none;
-        border-top: 1px solid $border;
-        margin: 2em auto;
+        border-top: 1px dashed $border;
+        margin: 3em auto;
     }
     .table-of-contents {
         padding: 1em 1em 1em 2em;
-        margin: 1em 0;
+        margin: 1.5em 0;
         border: 1px solid $border;
+        border-radius: 6px;
+    }
+    a .link-favicon {
+        width: 16px;
+        height: 16px;
+        margin-left: 2px;
+        margin-right: 2px;
+        vertical-align: text-top;
+        border: none;
+        display: inline-block;
     }
 }
 
@@ -495,13 +501,14 @@ h1,h2,h3,h4,h5,h6 {
 }
 .entry-footer-section {
     color: $text-light;
-    font-size: .9rem;
+    font-size: .85rem;
     a {
         color: $text-light;
+        font-weight: 400;
     }
 }
 
-/* コメント */
+/* ── コメント ───────────────────────────────────────────── */
 .comment-box {
     margin: 1em 0;
     .comment {
@@ -531,7 +538,7 @@ h1,h2,h3,h4,h5,h6 {
         left: 0;
         width: 50px !important;
         height: 50px !important;
-        border-radius: 3px;
+        border-radius: 50%;
     }
 }
 .comment-user-name {
@@ -553,81 +560,75 @@ h1,h2,h3,h4,h5,h6 {
     font-size: .8rem;
     a {
         color: $text-light;
+        font-weight: 400;
     }
 }
 .leave-comment-title {
     padding: .6em 1em;
     font-size: .85rem;
     border: 1px solid $border;
+    border-radius: 6px;
 }
 
-/* Pager */
-
+/* ── ページャ ───────────────────────────────────────────── */
 .pager {
-    margin: 2em 0;
+    margin: 3em 0;
     display: flex;
     justify-content: space-between;
+    font-family: $font-family-heading;
+    font-size: .8rem;
+    a {
+        font-weight: 400;
+    }
 }
 
-/* サイドバーモジュール */
+/* ── サイドバーモジュール（枠なし） ──────────────────────── */
 .hatena-module {
     box-sizing: border-box;
-    margin-bottom: 1.5em; // Reduced from 3em
-    padding: 15px; // Add padding for background
-    background-color: $bg-sidebar; // #F7F7F3
-    border: 1px solid darken($border, 10%); // Darker border
-    border-radius: 5px; // Optional rounding
     font-size: .85rem;
     @media #{$mq-sm} {
         font-size: .9rem;
     }
 }
 .hatena-module-title {
-    margin-bottom: .6em;
-    padding-bottom: .2em;
-    border-bottom: none; // Removed as requested
-    font-size: 1rem;
-    font-weight: bold;
+    margin-bottom: .8em;
+    font-family: $font-family-heading;
+    font-size: .85rem;
+    font-weight: 500;
+    color: $text-deep;
     a {
-        color: $text;
-        text-decoration: none;
+        color: $text-deep;
+        font-weight: 500;
         &:hover {
             text-decoration: underline;
         }
     }
 }
-
-/* Profile module */
 .hatena-module-profile {
     .profile-icon {
         float: left;
-        margin: 0 10px 10px 0;
+        margin: 0 12px 10px 0;
     }
     .id {
         display: block;
         font-weight: bold;
         margin-bottom: .5em;
     }
-    .profile-description {
-        p {
-            margin-top: 0;
-        }
+    .profile-description p {
+        margin-top: 0;
     }
 }
-
-/* urllist module */
 .hatena-urllist {
     list-style: none;
     margin: 0;
     padding: 0;
     li {
-        padding: .5em 0;
-        &:last-child {
-            padding-bottom: 0;
-        }
+        padding: .3em 0;
         a {
-            text-decoration: none;
+            font-weight: 400;
+            color: $text-deep;
             &:hover {
+                color: $link;
                 text-decoration: underline;
             }
         }
@@ -643,57 +644,40 @@ h1,h2,h3,h4,h5,h6 {
         margin-top: .3em;
     }
 }
-
-// Override for Links and Recent Entries (User requested bullets and tighter spacing)
+// リンク集・最近の記事・アクセスランキングは箇条書き
 .hatena-module-links,
 .hatena-module-recent-entries,
 .hatena-module-entries-access-ranking {
     .hatena-urllist {
         list-style-type: disc;
-        padding-left: 1.5em; // Space for bullets
-        li {
-            padding: 0.2em 0; // Reduced from 0.5em
-            &::marker {
-                color: $text-light; // Optional: make bullet subtle
-            }
+        padding-left: 1.5em;
+        li::marker {
+            color: $text-light;
         }
     }
 }
-
-// Category Module (Tag Cloud Style)
+// カテゴリは "#タグ" を横に並べる
 .hatena-module-category {
     .hatena-urllist {
-        list-style-type: none;
-        padding: 0;
         display: flex;
-        flex-wrap: wrap; // Create multiple lines
-        gap: 5px; // Space between tags
-
+        flex-wrap: wrap;
+        gap: 4px 14px;
         li {
-            font-size: 0.8em; // Smaller font
-            padding: 3px 8px;
-            background-color: $bg-content; // White
-            border: 1px solid darken($border, 5%);
-            border-radius: 4px; // Rounded corners
-            
-            a {
-                text-decoration: none;
-                color: $text;
-                &::before {
-                    content: "#"; // Add hash prefix
-                    color: $text-description;
-                    margin-right: 2px;
-                }
+            padding: 0;
+            font-family: $font-family-heading;
+            font-size: .75rem;
+            a::before {
+                content: "#";
+                color: $link;
+                margin-right: 1px;
             }
         }
     }
 }
-
-/* Search module */
+// 検索
 .hatena-module-search-box {
     .search-form {
-        border: 1px solid $border;
-        border-radius: 3px;
+        border-bottom: 1px solid $text-deep;
         width: 100%;
         box-sizing: border-box;
         display: flex;
@@ -701,7 +685,7 @@ h1,h2,h3,h4,h5,h6 {
     }
     .search-module-input {
         flex: 1 0;
-        padding: 5px;
+        padding: 5px 0;
         color: $text;
         background: none;
         border: none;
@@ -711,7 +695,6 @@ h1,h2,h3,h4,h5,h6 {
     .search-module-button {
         width: 24px;
         height: 24px;
-        margin-right: 5px;
         background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cdefs%3E%3Cstyle%3E.a%7Bfill:none;%7D%3C/style%3E%3C/defs%3E%3Ctitle%3Esearch%3C/title%3E%3Cpath d='M16.7,15l-3.4-3.3h-.1a5.4,5.4,0,0,0,.9-3.1,5.6,5.6,0,1,0-5.6,5.6,5.4,5.4,0,0,0,3.1-.9.1.1,0,0,0,.1.1L15,16.7a1.1,1.1,0,0,0,.8.3,1.6,1.6,0,0,0,.9-.3,1.4,1.4,0,0,0,0-1.7M8.5,12.3A3.8,3.8,0,0,1,4.8,8.5,3.8,3.8,0,0,1,8.5,4.7a3.9,3.9,0,0,1,3.8,3.8,3.8,3.8,0,0,1-3.8,3.8'/%3E%3Crect class='a' width='20' height='20'/%3E%3C/svg%3E") no-repeat center;
         background-size: 20px 20px;
         border: none;
@@ -730,9 +713,9 @@ h1,h2,h3,h4,h5,h6 {
 .page-about {
     .entry-content {
         dt {
-            font-weight: bold;
-            color: $text-header;
-            border-bottom: none;
+            font-family: $font-family-heading;
+            font-weight: 500;
+            color: $text-deep;
             margin-bottom: .5em;
         }
         dd {
@@ -742,190 +725,56 @@ h1,h2,h3,h4,h5,h6 {
     }
 }
 
-/* Archive */
-.archive-header-category {
-    text-align: center;
-}
-.page-archive {
-    .archive-entry {
-        margin-bottom: 2em; // Align with .entry margin-bottom
-        margin-left: auto;
-        margin-right: auto;
-        line-height: 1.6; // Align with body line-height
-        background-color: rgba($bg-content, 0.4); // Frosted glass card
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
-        padding: 1.5em; // Added padding
-        border-radius: 5px; // Rounded corners
-    }
-    .entry-title {
-        margin: .3em auto;
-    }
-    .entry-thumb {
-        width: 210px;
-        height: 140px;
-        background-size: contain;
-        background-repeat: no-repeat;
-        background-position: center;
-        @media #{$mq-sm} {
-            width: 210px;
-            height: 140px;
-        }
-    }
-    .entry-description {
-        margin: 0;
-        font-size: .85rem;
-        @media #{$mq-sm} {
-            font-size: .9rem;
-        }
-    }
-    .social-buttons {
-        display: block;
-        margin-top: .3em;
-    }
-}
-
-
-/* footer */
+/* ── フッター ───────────────────────────────────────────── */
 #footer {
-    margin-top: 2em;
-    padding-bottom: 2rem;
+    margin-top: 3em;
+    padding-bottom: 3rem;
     text-align: center;
-    font-size: .8rem;
+    font-family: $font-family-heading;
+    font-size: .75rem;
     color: $text-light;
     a {
         color: $text-light;
+        font-weight: 400;
     }
     p {
         margin: .5em auto;
     }
 }
 
-// Hatena Follow Button
 .hatena-follow-button {
-    color: $text-header !important; // Force orange
+    color: $text-deep !important;
 }
 
-// Ensure Code is orange (forcing specificity if needed, though .entry-content code should handle it)
-code {
-    color: $text-header;
-}
-
-.entry-content a {
-    .link-favicon {
-        width: 16px;
-        height: 16px;
-        margin-left: 2px;
-        margin-right: 2px;
-        vertical-align: text-top;
-        border: none;
-        display: inline-block;
-    }
-}
-
-/* Subscribe Button (Sidebar) */
-.subscribe-container-side {
-    text-align: center;
-    font-family:
-        "Noto Sans CJK JP", "Hiragino Kaku Gothic ProN", "Meiryo",
-        sans-serif;
-    padding: 24px 16px;
-}
-
-/* Subscribe Button */
-.subscribe-container {
-    border: 2px solid $text-header;
-    padding: 32px 24px;
-    text-align: center;
-    border-radius: 12px;
+/* ── 記事内に差し込む CTA（スポンサー / コミュニティ） ─────── */
+.tip-container,
+.gug-container {
+    box-sizing: border-box;
+    border: 1px solid $border;
+    border-radius: 16px;
     margin: 40px auto;
     max-width: 600px;
-    font-family:
-        "Noto Sans CJK JP", "Hiragino Kaku Gothic ProN", "Meiryo",
-        sans-serif;
+    font-family: $font-family-base;
 }
-
-.subscribe-text {
-    color: $text;
-    margin-bottom: 24px;
-    line-height: 1.8;
-    font-size: 14px;
-    font-weight: bold;
-    position: relative;
-    z-index: 1;
-}
-
-.subscribe-button-wrapper {
-    margin-top: 16px;
-    position: relative;
-    z-index: 1;
-}
-
-.subscribe-button {
-    background-color: $btn;
-    color: #ffffff !important;
-    text-decoration: none;
-    padding: 12px 36px;
-    border-radius: 30px;
-    display: inline-block;
-    font-weight: bold;
-    font-size: 18px;
-    transition: opacity 0.2s;
-    position: relative;
-    z-index: 1;
-}
-
-.subscribe-button:hover {
-    opacity: 0.8;
-}
-
-.subscribe-button::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    border-radius: 30px;
-    background-color: $btn;
-    z-index: -1;
-    animation: pulse-ripple 2s infinite;
-}
-
-/* Sponsor/Tip CTA */
 .tip-container {
-    border: 2px solid #EA4AAA;
     padding: 32px 24px;
     text-align: center;
-    border-radius: 12px;
-    margin: 40px auto;
-    max-width: 600px;
-    font-family:
-        "Noto Sans CJK JP", "Hiragino Kaku Gothic ProN", "Meiryo",
-        sans-serif;
 }
-
 .tip-text {
     color: $text;
     margin-bottom: 24px;
     line-height: 1.8;
     font-size: 14px;
     font-weight: bold;
-    position: relative;
-    z-index: 1;
 }
-
 .tip-btn-wrapper {
     margin-top: 16px;
-    position: relative;
-    z-index: 1;
 }
-
 .tip-btn-main {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background-color: #EA4AAA;
+    background-color: #EA4AAA; // GitHub Sponsors のブランドカラー
     color: #ffffff !important;
     text-decoration: none;
     padding: 12px 36px;
@@ -933,67 +782,37 @@ code {
     font-weight: bold;
     font-size: 18px;
     transition: opacity 0.2s;
-    position: relative;
-    z-index: 1;
-
     &:hover {
         opacity: 0.8;
-    }
-
-    &::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        border-radius: 30px;
-        background-color: #EA4AAA;
-        z-index: -1;
-        animation: pulse-ripple 2s infinite;
+        text-decoration: none;
     }
 }
-
-/* GitHub Sponsor Button */
 .github-sponsor-wrapper {
     display: flex;
     justify-content: flex-end;
     margin-top: 8px;
 }
-
-/* GitHub User Group CTA */
 .gug-container {
     display: flex;
     align-items: center;
     gap: 24px;
-    border: 2px solid $text-header;
     padding: 24px;
-    border-radius: 12px;
-    margin: 40px auto;
-    max-width: 600px;
-    font-family:
-        "Noto Sans CJK JP", "Hiragino Kaku Gothic ProN", "Meiryo",
-        sans-serif;
 }
-
 .gug-image-wrapper {
     flex-shrink: 0;
     width: 40%;
     max-width: 220px;
 }
-
 .gug-image {
     display: block;
     width: 100%;
     height: auto;
     border-radius: 8px;
 }
-
 .gug-body {
     flex: 1;
     min-width: 0;
 }
-
 .gug-text {
     color: $text;
     line-height: 1.8;
@@ -1001,353 +820,13 @@ code {
     font-weight: bold;
     margin: 0;
 }
-
 @media #{$mq-xs} {
     .gug-container {
         flex-direction: column;
         text-align: center;
     }
-
     .gug-image-wrapper {
         width: 70%;
-    }
-}
-
-@keyframes pulse-ripple {
-    0% {
-        transform: scale(1);
-        opacity: 0.6;
-    }
-    100% {
-        transform: scale(1.4);
-        opacity: 0;
-    }
-}
-
-@keyframes pulse-ripple-pill {
-    0% {
-        transform: scale(1);
-        opacity: 0.6;
-    }
-    100% {
-        transform: scale(1.1);
-        opacity: 0;
-    }
-}
-
-/* Float Button Group */
-.float-btn-group {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-    position: fixed;
-    bottom: 20px;
-    left: 50%;
-    transform: translate(-50%, 20px);
-    z-index: 1000;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s ease, transform 0.3s ease;
-
-    @media #{$mq-sm} {
-        left: auto;
-        right: 30px;
-        bottom: 30px;
-        transform: translateY(20px);
-    }
-
-    &.visible {
-        opacity: 1;
-        pointer-events: auto;
-        transform: translate(-50%, 0);
-
-        @media #{$mq-sm} {
-            transform: none;
-        }
-    }
-}
-
-/* Floating Sponsor Button */
-.sp-float-btn {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: relative;
-    width: 33px;
-    height: 33px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background-color: #EA4AAA;
-    color: #ffffff !important;
-    text-decoration: none;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-
-    &::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        border-radius: 50%;
-        background-color: #EA4AAA;
-        z-index: -1;
-        animation: pulse-ripple 2s 0.5s infinite;
-    }
-
-    &:hover {
-        opacity: 0.9;
-    }
-}
-
-/* Floating Reader Button */
-.reader-float-btn {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: relative;
-    height: 33px;
-    padding: 0 16px;
-    white-space: nowrap;
-    font-size: 12px;
-    font-weight: bold;
-    color: #ffffff !important;
-    background-color: $btn;
-    text-decoration: none;
-    border-radius: 16.5px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-
-    @media #{$mq-sm} {
-        padding: 0 20px;
-    }
-
-    &::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        border-radius: 16.5px;
-        background-color: $btn;
-        z-index: -1;
-        animation: pulse-ripple-pill 2s infinite;
-    }
-
-    &:hover {
-        opacity: 0.9;
-    }
-}
-
-/* Floating HB Button */
-.hb-float-item {
-    display: none;
-    align-items: center;
-
-    &.entry-visible {
-        display: flex;
-    }
-}
-
-.hb-float-btn {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: relative;
-    width: 33px;
-    height: 33px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background-color: #00A4DE;
-    color: #ffffff !important;
-    text-decoration: none;
-    font-size: 12px;
-    font-weight: bold;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-
-    &::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        border-radius: 50%;
-        background-color: #00A4DE;
-        z-index: -1;
-        animation: pulse-ripple 2s 1s infinite;
-    }
-
-    &:hover {
-        opacity: 0.9;
-    }
-}
-
-.hb-chip {
-    display: none;
-    position: absolute;
-    top: -6px;
-    right: -6px;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
-    background: #E02020;
-    color: #ffffff;
-    border-radius: 8px;
-    font-size: 10px;
-    font-weight: bold;
-    white-space: nowrap;
-    line-height: 16px;
-    text-align: center;
-    box-sizing: border-box;
-
-    &.visible {
-        display: block;
-    }
-}
-
-/* Scroll Progress Circle */
-.scroll-progress {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: fixed;
-    right: 16px;
-    bottom: 20px;
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    background-color: rgba($bg-content, 0.4); // Frosted glass card
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    z-index: 1000;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s ease;
-
-    @media #{$mq-sm} {
-        right: 30px;
-        bottom: 80px; // フロートボタンの上に重ねて配置
-    }
-
-    &.visible {
-        opacity: 1;
-    }
-}
-
-.scroll-progress-ring {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    transform: rotate(-90deg); // 12時方向を起点に時計回り
-}
-
-.scroll-progress-track {
-    fill: none;
-    stroke: rgba($text, 0.15);
-    stroke-width: 5;
-}
-
-.scroll-progress-bar {
-    fill: none;
-    stroke: $btn;
-    stroke-width: 5;
-    stroke-linecap: round;
-    transition: stroke-dashoffset 0.15s linear;
-
-    @media (prefers-reduced-motion: reduce) {
-        transition: none;
-    }
-}
-
-.scroll-progress-label {
-    position: relative;
-    font-family: $font-family-base;
-    font-size: 12px;
-    font-weight: bold;
-    line-height: 1;
-    color: $text;
-
-    &.completed {
-        font-size: 18px;
-    }
-}
-
-/* 30% 〜 : パーセント表記を光の帯が横切る */
-.scroll-progress.sparkle-text .scroll-progress-label:not(.completed) {
-    background-image: linear-gradient(
-        100deg,
-        $text 0%,
-        $text 38%,
-        $sparkle-glow 47%,
-        $sparkle-core 50%,
-        $sparkle-glow 53%,
-        $text 62%,
-        $text 100%
-    );
-    background-size: 300% 100%;
-    background-position: 100% 0;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-    animation: scroll-progress-shimmer $sparkle-duration linear infinite;
-}
-
-/* 60% 〜 : 読み終えたぶんのバー全体がまとめて明滅する */
-.scroll-progress.sparkle-bar .scroll-progress-bar {
-    animation: scroll-progress-bar-glow $sparkle-duration ease-in-out infinite;
-}
-
-/* 100% : バー一周 + ロケットの見た目はそのままに、円全体を光の帯が横切る */
-.scroll-progress.sparkle-all::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    border-radius: 50%;
-    background-image: linear-gradient(
-        100deg,
-        rgba(255, 255, 255, 0) 42%,
-        rgba($sparkle-glow, 0.75) 50%,
-        rgba(255, 255, 255, 0) 58%
-    );
-    background-size: 300% 100%;
-    background-position: 100% 0;
-    pointer-events: none;
-    animation: scroll-progress-shimmer $sparkle-duration linear infinite;
-}
-
-@keyframes scroll-progress-shimmer {
-    to {
-        background-position: -200% 0;
-    }
-}
-
-@keyframes scroll-progress-bar-glow {
-    0%,
-    100% {
-        stroke: $btn;
-        filter: drop-shadow(0 0 1px rgba($sparkle-core, 0.3));
-    }
-    50% {
-        stroke: $sparkle-core;
-        filter: drop-shadow(0 0 4px rgba($sparkle-core, 0.8));
-    }
-}
-
-/* アニメーションを控える設定では光り続けないようにする */
-@media (prefers-reduced-motion: reduce) {
-    .scroll-progress.sparkle-text .scroll-progress-label:not(.completed),
-    .scroll-progress.sparkle-bar .scroll-progress-bar,
-    .scroll-progress.sparkle-all::after {
-        animation: none;
     }
 }
 
@@ -1355,7 +834,7 @@ code {
     background-color: #ffffff !important;
 }
 
-/* codoc チップ用スタイル */
+/* ── codoc ──────────────────────────────────────────────── */
 .codoc-entry .codoc-btn {
     background: $btn !important;
     color: #fff !important;
@@ -1366,7 +845,6 @@ code {
     background: $btn-hover !important;
     color: #fff !important;
 }
-
 .codoc-continue::after,
 .codoc-continue::before {
     background: $text !important;
@@ -1375,7 +853,7 @@ code {
     color: $text !important;
 }
 .codoc-entry .codoc-buy-price {
-    color: $text-header !important;
+    color: $text-deep !important;
 }
 .codoc-entry .codoc-support {
     background: $background !important;
@@ -1383,8 +861,6 @@ code {
 .codoc-entry .codoc-support .codoc-support-title {
     color: $text !important;
 }
-
-/* codoc 購読プランのリスト用スタイル */
 .codoc-subscription-list .codoc-btn {
     background: $btn !important;
     color: #fff !important;
@@ -1394,19 +870,17 @@ code {
     color: #fff !important;
 }
 .codoc-subscription-price {
-    color: $text-header !important;
+    color: $text-deep !important;
 }
 .codoc-subscription-articlelist a {
-    color: $text-header !important;
+    color: $text-deep !important;
 }
 .codoc-subscription-articlelist a::before {
-    border-left: 4px solid $text-header !important;
+    border-left: 4px solid $link !important;
 }
 .codoc-subscription-list li {
     border-radius: 6px !important;
 }
-
-/* codoc チップボタン用スタイル */
 .codoc-entry .codoc-support .codoc-btn {
     background: $btn !important;
     color: #fff !important;
@@ -1417,8 +891,6 @@ code {
     color: #fff !important;
     border: solid 1px $btn-hover !important;
 }
-
-/* codoc チップモーダルウィンドウ ボタン用スタイル */
 .modal-container .codoc-btn-buy-bg {
     background: $btn !important;
     color: #fff !important;
@@ -1436,29 +908,6 @@ code {
 .codoc-support-modal-price a:hover {
     background: $bg-light !important;
 }
-
-/* codoc モーダルウィンドウ内 ボタン用スタイル */
 .modal-container .codoc-btn-buy {
     color: $btn !important;
-}
-
-/* 鉛筆アンダーライン */
-.pencil-line {
-    text-decoration: none;
-    position: relative;
-    padding-bottom: 4px;
-    &::after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        width: 108%;
-        height: 3px;
-        background: linear-gradient(
-            to right,
-            rgba($highlight, 0.95),
-            rgba($highlight, 0.95) 65%,
-            rgba($highlight, 0.1)
-        );
-    }
 }

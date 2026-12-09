@@ -1,14 +1,14 @@
 @charset "utf-8";
 /*
-  Theme: Git
+  Theme: Paper
   Author: Kanon [id:ysknsid25]
   Responsive: yes
   Description:
-    GitのWebページのデザインを参考にしたデザインテーマです。
+    白を基調に、ペーパーレポートのような落ち着いた読み心地を目指したデザインテーマです。
   Released under the MIT License.
 */
 
-@import url('https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@300;400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;600&family=Noto+Sans+JP:wght@400;500;700&display=swap');
 @import "normalize.css";
 
 @import "./lib/_variable";
