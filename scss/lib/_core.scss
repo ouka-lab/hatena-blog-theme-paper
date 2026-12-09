@@ -60,7 +60,7 @@ h1, h2, h3, h4, h5, h6 {
     padding-right: 24px;
 }
 #container {
-    padding-top: 2rem; // 一覧ではブログ名を出さないぶんの上余白
+    padding-top: 0;
     padding-bottom: 6rem; // #footer が無い（PRO で非表示）場合でも下に余白を確保
 }
 #content-inner {
@@ -95,14 +95,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ── ヘッダ ─────────────────────────────────────────────── */
-// ブログ名は記事ページの右上にだけ小さく出す（一覧は <title> があるので出さない）
+// ブログ名は全ページ右上に小さく出す
 #blog-title {
-    display: none;
-}
-.page-entry #container {
-    padding-top: 0;
-}
-.page-entry #blog-title {
     display: block;
     margin: 0 0 1.25em;
     padding: 10px 0 0;
@@ -331,7 +325,6 @@ h1, h2, h3, h4, h5, h6 {
 
 /* 記事内の書式 */
 .entry-content {
-    counter-reset: section;
     img,
     video {
         max-width: 100%;
@@ -353,18 +346,25 @@ h1, h2, h3, h4, h5, h6 {
     }
     h1, h2, h3, h4, h5, h6 {
         margin: 2.6em 0 1em;
+        // Markdown 風に見出しレベルを # の数で表す
+        &::before {
+            color: $link;
+            margin-right: .5em;
+            font-family: $font-family-heading;
+            font-weight: 500;
+        }
     }
+    h1::before { content: "#"; }
+    h2::before { content: "##"; }
+    h3::before { content: "###"; }
+    h4::before { content: "####"; }
+    h5::before { content: "#####"; }
+    h6::before { content: "######"; }
     h1 {
         font-size: 1.6rem;
     }
     h2 {
         font-size: 1.35rem;
-        counter-increment: section;
-        &::before {
-            content: counter(section) ".";
-            color: $link;
-            margin-right: .6em;
-        }
     }
     h3 {
         font-size: 1.1rem;
